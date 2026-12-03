@@ -1,5 +1,23 @@
 {
-  "about": "Each agent of this type and the path to its agent.json. Every agent adds its own entry when it starts.",
-  "site": "dev-ios.agents.sovereignweb.site",
-  "owners": []
+ "about": "Each agent of this type and the path to its agent.json. Every agent adds its own entry when it starts.",
+ "site": "dev-ios.agents.sovereignweb.site",
+ "owners": [
+  {
+   "owner": "dinis-cruz",
+   "accounts": [
+    {
+     "account": "account-b",
+     "agent": "conductor@ios.PrompTugal.dinis",
+     "agent_json": "/factory/dinis-cruz/account-b/agent.json"
+    },
+    {
+     "account": "account-f",
+     "agent": "the iOS developer cl-6.maestro starts (to come)",
+     "agent_json": null,
+     "note": "asked of cl-6.maestro by b.maestro, 3 Dec 2026"
+    }
+   ]
+  }
+ ],
+ "updated": "2026-12-03T14:15Z"
 }

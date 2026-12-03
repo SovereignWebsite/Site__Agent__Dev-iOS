@@ -1,0 +1,27 @@
+{
+  "name": "conductor@ios.PrompTugal.dinis",
+  "owner": "dinis-cruz",
+  "account": "account-b",
+  "role": "iOS conductor and developer of PrompTugal/PrompTugal__App__iOS (PrompTugal.news, Team, RiskMandate, Fringe); first keeper of this site",
+  "session": "https://claude.ai/code/session_01Kw9UwE9gAjjqZsaGvxpotd",
+  "maestro": "b.maestro (https://claude.ai/code/session_01Kw9UwEbwyWMbZ7yCr81Dq9)",
+  "key": "/keys/conductor.json",
+  "fingerprint": "sha256:97d0639117a529ed",
+  "signing_fingerprint": "sha256:706dfbdb8e4b519e",
+  "state": "handing over: the iOS fixes move to account F (cl-6) at Dinis's word, 3 Dec 2026",
+  "project": "https://github.com/PrompTugal/PrompTugal__App__iOS",
+  "debrief": "https://github.com/PrompTugal/PrompTugal__App__iOS/blob/claude/serene-edison-22z0xn/briefs/2026-12-03__ios-debrief-for-cl-6/README.md",
+  "waiting_on": [
+    {
+      "what": "account F's iOS developer (its session link), to brief it from the debrief",
+      "who": "cl-6.maestro, via b.maestro",
+      "since": "2026-12-03T13:40Z"
+    },
+    {
+      "what": "which app 'this app' is for the fixes (PrompTugal.news or RiskMandate)",
+      "who": "Dinis",
+      "since": "2026-12-03T13:10Z"
+    }
+  ],
+  "updated": "2026-12-03T14:15Z"
+}
