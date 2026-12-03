@@ -1,0 +1,17 @@
+{
+  "agent": "conductor@ios.PrompTugal.dinis",
+  "session": "https://claude.ai/code/session_01Kw9UwE9gAjjqZsaGvxpotd",
+  "status": "active",
+  "fingerprint": "sha256:97d0639117a529ed",
+  "signing_fingerprint": "sha256:706dfbdb8e4b519e",
+  "ssh": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBNsDFW9+jCDpJJ0yxSzMvuDkvLvGXOBsWiswB6k3vf2YV1S9ILJ50GuzCYtXZMhggMDmm3+HAWUFWgPO8JJxKI4=",
+  "bundle": {
+    "v": 1,
+    "encrypt": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAkyu+ED3Osc1IxBUaYogD\nz0rCfrQTCknBObQ5qn0YVjrsVtxPFTjQvi/a8R715Guere8uxpUq8208UA65TVx7\nMcmlXVeCN14iqNCI1s37xtMuZkHJu1UawyErQMCvUrmhJVQNriPVrUTxV7L3O2HE\nqHVHiEaswDu49pHYtphPvxUL15p+bi1ib/Ltffe7pA0SCzSrgP+ijECjCz24daNU\nhZCg3EGIj2XIdQx/NRsWBKX33eWIAEUALkoYC2vp8KY3vk2wHFvUwwQjKc/bbIzs\nVC0wP0CYw+MaYbkkCoN+acvCdMUYtlrPRDThhDQRq35T6IHv7otk5REUngmDF0de\nw+oWBLYoNsbz2YmRh+55s22LtibyCDstIksvWAOc5qzcCcLpN+/Q3tXCbclaog2V\nmGMPeWckeVEZB/htsyItLW6lmFVOYJwtFaAt4MrIuFg8UDN3CJ9/Oj62LXAVFdVg\no/vIK6CTJJen5VoloSYESuhCShUoDDNzO6TxhnjM/h0uz5DOZ1xPAaHDax96AKBk\nkKqSlGMMWe4IASvIYGDm7uafukoa4m3LjrMzG7eJ9n9O6lO0VAvRpe0aESrjzajK\nVDk5EJ4hRHsmEeIMJRLjsp+qTwEZ4N2B/OVVeae1BVhOUVRtgrRysb1FvbPtFIoa\n8jlozAKFBtgwn9Iv1kURb80CAwEAAQ==\n-----END PUBLIC KEY-----\n",
+    "sign": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2wMVb36MIOkknTLFLMy+4OS8u8Zc\n4GxaKzAHqTe9/ZhXVL0gsnnQa7MJi1dkyGCAwOabf4cBZQVaA87wknEojg==\n-----END PUBLIC KEY-----\n",
+    "label": "conductor-sovereignwebsite",
+    "fingerprint": "sha256:97d0639117a529ed",
+    "signing_fingerprint": "sha256:706dfbdb8e4b519e"
+  },
+  "how": "Made by the agent in its own session with sgit pki keygen (tools/setup-signing.sh). Only the public half is here. A session key: it ends with its session."
+}
