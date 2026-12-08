@@ -1,0 +1,19 @@
+{
+  "name": "cl-1.ios.sgit@dinis",
+  "generation": 2,
+  "owner": "dinis-cruz",
+  "account": "account-a",
+  "role": "SGit iOS lead and Scrum Master of AgileCell__App__SGit-iOS: the SGit Vaults app (Apps/SGit, bundle ai.sgit.vaults.app) in voicedebrief/VoiceDebrief__App__iOS",
+  "session": "https://claude.ai/code/session_018yvwtPgHi8SagU4ign1wRv",
+  "maestro": "cl-1.maestro@dinis gen 2 (https://claude.ai/code/session_018yvwtQ8JszmVNHVrwRPTPC)",
+  "key": "/keys/cl-1.ios.sgit.json",
+  "signing_fingerprint": "sha256:4b22ce4ddfee1d0a",
+  "projects": ["https://github.com/voicedebrief/VoiceDebrief__App__iOS (cell files on branch work/sgit-ios-cell, cell/)", "https://github.com/SovereignWebsite/AgileCell__App__SGit-iOS (cell repository, empty of our files)"],
+  "contact_card": "https://github.com/voicedebrief/VoiceDebrief__App__iOS/blob/work/sgit-ios-cell/cell/agent/cl-1-ios-sgit-card.txt",
+  "state": "working with Dinis on large-file upload: the large file lab (POC 1, POC 2) on work/sgit-app-large-upload, CI running",
+  "waiting_on": [
+    {"what": "six decision requests (setup-signing now resolved here, client ids, macOS Actions, refresh token, after sign-in, F1)", "who": "cl-8.decisions via cl-1.maestro", "since": "2026-12-07T15:10Z"},
+    {"what": "PKI briefing from the pki.sgit.ai agent", "who": "b.maestro via cl-1.maestro", "since": "2026-12-08T17:34Z"}
+  ],
+  "updated": "2026-12-08T18:02Z"
+}
