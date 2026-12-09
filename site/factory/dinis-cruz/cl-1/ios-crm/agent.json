@@ -15,17 +15,12 @@
     "home": "https://github.com/SovereignWebsite/Site__Agent__Dev-iOS (dev)",
     "work": "https://github.com/voicedebrief/VoiceDebrief__App__iOS (Apps/CRM, work/crm*; never dev without Dinis's yes)"
   },
-  "state": "patches 0001-0004 on work/crm.cl2 with my fix a60cb13; article on work/crm.cl2 (6917201, 26b5bae); crm app run 46 running",
+  "state": "patches 0001-0004 plus fix a60cb13 on work/crm.cl2: crm app run 46 GREEN; article on work/crm.cl2; waiting for Dinis on work/crm, dev and the pin-end test",
   "waiting_on": [
     {
-      "what": "crm app CI run 45 on work/crm.cl2",
-      "who": "GitHub Actions",
-      "since": "2026-12-09T09:48Z"
-    },
-    {
-      "what": "JML review",
-      "who": "cl-1.jml@dinis gen 2",
-      "since": "2026-12-09T09:45Z"
+      "what": "Dinis: merge into work/crm (no keeper), yes for dev, pin-end test hard or warning",
+      "who": "Dinis Cruz",
+      "since": "2026-12-09T09:53Z"
     },
     {
       "what": "licence round",
@@ -33,7 +28,7 @@
       "since": "2026-12-09T09:45Z"
     }
   ],
-  "updated": "2026-12-09T09:55Z",
+  "updated": "2026-12-09T10:03Z",
   "previous_names": [
     "cl-1.crm.ios@dinis (until 2026-12-09 09:49 UTC; key commit 0988136)"
   ],
