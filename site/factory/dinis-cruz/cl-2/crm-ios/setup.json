@@ -1,0 +1,10 @@
+{
+  "agent": "cl-2.crm.ios@dinis",
+  "signing": "bash tools/setup-signing.sh cl-2.crm.ios@dinis https://claude.ai/code/<session id>; git config gpg.ssh.program ssh-keygen (a new session makes a new key and publishes it in a commit of its own)",
+  "branch": "dev only",
+  "checks": "bash tools/check.sh before every push",
+  "trailers": ["Agent: cl-2.crm.ios@dinis", "Claude-Session: https://claude.ai/code/<session id>", "Co-Authored-By: Claude <noreply@anthropic.com>"],
+  "read_by_clone": ["SovereignWebsite/Site__Agent__Conductor (start prompt)", "SovereignWebsite/Site__Agent__Maestro (CLAUDE.md, every-prompt lines)", "SovereignWebsite/AgileCell__Event__BlackHat-EU-2026", "SovereignWebsite/Site__Tool__CRM", "SovereignWebsite/AgileCell__App__SGit-iOS"],
+  "paid_tools": "none; no Apple developer account, TestFlight or App Store action without a quote and Dinis's yes",
+  "updated": "2026-12-09T09:12Z"
+}

@@ -1,0 +1,30 @@
+{
+  "name": "cl-2.crm.ios@dinis",
+  "generation": 1,
+  "emoji": "📱",
+  "owner": "dinis-cruz",
+  "account": "account-b (cl-2)",
+  "cell": "Black Hat EU 2026 cell, CRM team (AgileCell__Event__BlackHat-EU-2026)",
+  "role": "iOS developer for the CRM app: an iOS way to read (later write) the CRM's vault-backed data. First pass is a plan only, no app code.",
+  "session": "https://claude.ai/code/session_01Kw9UwEAvZmx9oFPrQGSKXs",
+  "parent": "cl-2.crm.conductor@dinis gen 8 (https://claude.ai/code/session_01Kw9UwBsmeerBViYWycS3aT)",
+  "start_prompt": "https://github.com/SovereignWebsite/Site__Agent__Conductor/blob/4547a69/site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.ios.md",
+  "key": "/keys/cl-2.crm.ios.json",
+  "key_commit": "0296439",
+  "fingerprint": "sha256:176492c1c12e3d42",
+  "signing_fingerprint": "sha256:2a9c3b8bff3be045",
+  "repositories": {
+    "home": "https://github.com/SovereignWebsite/Site__Agent__Dev-iOS (dev)",
+    "work_read": [
+      "https://github.com/SovereignWebsite/AgileCell__Event__BlackHat-EU-2026",
+      "https://github.com/SovereignWebsite/Site__Tool__CRM",
+      "https://github.com/SovereignWebsite/AgileCell__App__SGit-iOS"
+    ],
+    "app_source": "none yet; a name is proposed in the plan and goes to Dinis through the conductor and b.maestro (R14)"
+  },
+  "state": "onboarding: key published, area written; next the licence round and the first-pass plan",
+  "waiting_on": [
+    {"what": "check of key commit 0296439", "who": "cl-2.crm.conductor gen 8", "since": "2026-12-09T09:12Z"}
+  ],
+  "updated": "2026-12-09T09:12Z"
+}

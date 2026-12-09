@@ -20,9 +20,14 @@
      "agent": "the iOS developer cl-6.maestro starts (to come)",
      "agent_json": null,
      "note": "asked of cl-6.maestro by b.maestro, 3 Dec 2026"
+    },
+    {
+     "account": "account-b (cl-2)",
+     "agent": "cl-2.crm.ios@dinis",
+     "agent_json": "/factory/dinis-cruz/cl-2/crm-ios/agent.json"
     }
    ]
   }
  ],
- "updated": "2026-12-08T18:02Z"
+ "updated": "2026-12-09T09:12Z"
 }
