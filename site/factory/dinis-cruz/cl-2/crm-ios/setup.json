@@ -24,10 +24,38 @@
   "access": "push"
  },
  "working_repositories": [
-  {"repo": "SovereignWebsite/AgileCell__Event__BlackHat-EU-2026", "branch": "dev", "role": "read only: the cell", "access": "read", "push_needed": false, "checked": "e0ae229"},
-  {"repo": "SovereignWebsite/Site__Tool__CRM", "branch": "dev", "role": "read only: the CRM whose data the app reads", "access": "read", "push_needed": false, "checked": "d6e0660"},
-  {"repo": "SovereignWebsite/AgileCell__App__SGit-iOS", "branch": "dev", "role": "read only: account A's SGit Vaults cell, for reuse", "access": "read", "push_needed": false, "checked": "687f213"},
-  {"repo": "voicedebrief/VoiceDebrief__App__iOS", "branch": "work/sgit-ios-cell", "role": "read only: the SGit apps' code (Apps/SGit, Apps/CRM, Packages/SGitVault)", "access": "read", "push_needed": "only if Dinis chooses option A in plan.md", "checked": "d877532"}
+  {
+   "repo": "SovereignWebsite/AgileCell__Event__BlackHat-EU-2026",
+   "branch": "dev",
+   "role": "read only: the cell",
+   "access": "read",
+   "push_needed": false,
+   "checked": "e0ae229"
+  },
+  {
+   "repo": "SovereignWebsite/Site__Tool__CRM",
+   "branch": "dev",
+   "role": "read only: the CRM whose data the app reads",
+   "access": "read",
+   "push_needed": false,
+   "checked": "d6e0660"
+  },
+  {
+   "repo": "SovereignWebsite/AgileCell__App__SGit-iOS",
+   "branch": "dev",
+   "role": "read only: account A's SGit Vaults cell, for reuse",
+   "access": "read",
+   "push_needed": false,
+   "checked": "687f213"
+  },
+  {
+   "repo": "voicedebrief/VoiceDebrief__App__iOS",
+   "branch": "work/sgit-ios-cell",
+   "role": "read only: the SGit apps' code (Apps/SGit, Apps/CRM, Packages/SGitVault)",
+   "access": "read",
+   "push_needed": "only if Dinis chooses option A in plan.md",
+   "checked": "d877532"
+  }
  ],
  "key": {
   "file": "site/keys/cl-2.crm.ios.json",
@@ -52,20 +80,25 @@
   "successor_started_by": "cl-2.crm.conductor",
   "handover_near": 350000
  },
- "licence": {"file": "", "commit": ""},
- "updated_at": "2026-12-09T09:15Z",
+ "licence": {
+  "file": "",
+  "commit": ""
+ },
+ "updated_at": "2026-12-09T09:31Z",
  "credentials_used": {
   "used": [
    "GitHub (session source, push to Site__Agent__Dev-iOS dev; shallow clones of public repositories)",
    "my own session signing key (made by tools/setup-signing.sh, held outside the repository; never read or printed)",
-   "Claude Code Remote session tools (get_session, send_message, set_session_title) for my own session, messages to my conductor and the round, and my title; no session created or archived"
+   "Claude Code Remote session tools (get_session, send_message, set_session_title) for my own session, messages to my conductor and the round, and my title; no session created or archived",
+   "SG_SEND_ACCESS_TOKEN (environment), at Dinis Cruz's word in my session (~09:28 UTC 9 Dec): to create the patch vault 1geidrz3 on dev.send.sgraph.ai and push to it; never printed",
+   "the vault key of 1geidrz3: kept only in the session's scratchpad (mode 600) and sealed to cl-1.ios.sgit's key; never printed or committed"
   ],
   "present_not_used": [
+   "vault keys: only 1geidrz3, my own patch vault",
    "AWS access keys (environment variables; not used, values never read)",
    "gcloud token and the preinstalled gcloud/bq/gsutil CLIs: not used",
    "GitHub token beyond this session's push to Site__Agent__Dev-iOS: not used",
-   "connectors attached to this session (mail, drive, documents, paid media and voice tools): none called",
-   "vault keys: none held"
+   "connectors attached to this session (mail, drive, documents, paid media and voice tools): none called"
   ],
   "not_inspected": "I did not list the environment's credential names; the lists above come from the session's tool list and environment notes",
   "environment_note": "Site__Agent__Security site/factory/dinis-cruz/cl-2/security/licence/environment.json (env_01WxEurXbBqMXHL23HJGgtdv, shared by every cl-2 session)"

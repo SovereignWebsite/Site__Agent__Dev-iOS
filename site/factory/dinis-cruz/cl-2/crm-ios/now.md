@@ -1,8 +1,8 @@
 # Now: cl-2.crm.ios@dinis gen 1
 
-Updated 2026-12-09T09:25Z.
+Updated 2026-12-09T09:31Z.
 
-- Title: 🟡 🙋 Dinis said push to voicedebrief/VoiceDebrief__App__iOS (09:24 UTC); attach for push refused: this account has no write access there. Needs infra or the Claude GitHub App on voicedebrief.
+- Title: 🟢 ▶️ patches go by vault (Dinis, ~09:28 UTC): vault 1geidrz3 holds patches/0001 (commit 95297a7d8388), its key sealed to cl-1.ios.sgit (signing sha256:4b22ce4ddfee1d0a) as a pki.sgit.ai QR, given to Dinis to pass on.
 - Cost: 4.57 USD, 243,705 tokens of context (get_session, 09:21 UTC); pushes on 9 Dec: 10 with this one; paid tools: none.
 - Done: key 0296439 (fingerprint sha256:176492c1c12e3d42, signing sha256:2a9c3b8bff3be045); area 1883e6d; first-pass plan 7d9c357 (plan.md).
 - Licence round (opened by cl-2.licence-to-operate gen 12, 09:13 UTC): setup.json now agent.setup/1 with budget and credentials_used (JML J1, accountant C1, security S1); cost line in the standard form (C2); restart.md key swap step (JML G2). Open: R1 (Dinis confirms my lane here); compact hook at the root, patch in compact-hook/ for the keeper or infra.
