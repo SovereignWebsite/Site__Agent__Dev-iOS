@@ -1,8 +1,8 @@
 # Now: cl-2.crm.ios@dinis gen 1
 
-Updated 2026-12-09T09:19Z.
+Updated 2026-12-09T09:23Z.
 
-- Title: 🟢 ▶️ option A chosen; building on work/crm (plan.md section 9).
+- Title: 🟢 ⏳ handshake built locally (work/crm.cl2 3b40154, patch in patches/); waiting on the work/crm keeper and push access.
 - Cost: 3.84 USD, 225,692 tokens of context (get_session, 09:18 UTC); pushes on 9 Dec: 6 with this one; paid tools: none.
 - Done: key 0296439 (fingerprint sha256:176492c1c12e3d42, signing sha256:2a9c3b8bff3be045); area 1883e6d; first-pass plan 7d9c357 (plan.md).
 - Licence round (opened by cl-2.licence-to-operate gen 12, 09:13 UTC): setup.json now agent.setup/1 with budget and credentials_used (JML J1, accountant C1, security S1); cost line in the standard form (C2); restart.md key swap step (JML G2). Open: R1 (Dinis confirms my lane here); compact hook at the root, patch in compact-hook/ for the keeper or infra.

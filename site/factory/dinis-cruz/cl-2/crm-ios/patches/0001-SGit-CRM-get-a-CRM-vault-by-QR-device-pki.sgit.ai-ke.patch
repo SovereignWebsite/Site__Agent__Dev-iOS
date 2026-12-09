@@ -1,0 +1,328 @@
+From 3b40154e72c328d6317b4f5a753806192b5a48d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 09:22:59 +0000
+Subject: [PATCH] SGit CRM: get a CRM vault by QR (device pki.sgit.ai key QR
+ out, sealed and signed vault key QR back, team keys pinned)
+
+Dinis Cruz, 9 Dec 2026, in cl-2.crm.ios's session: the handshake by QR comes first. Built on work/crm 0ad2168 and
+SGitPeople's pki.sgit.ai v0.2.28 code; opens what Site__Tool__CRM crm/tools/seal-for.mjs makes. Not yet compiled: CI
+is the compiler, and this branch is not pushed until the keeper of work/crm agrees.
+
+Agent: cl-2.crm.ios@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwEAvZmx9oFPrQGSKXs
+Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ Apps/CRM/Sources/WebCRM/CRMHandshake.swift    | 121 ++++++++++++++++++
+ .../CRM/Sources/WebCRM/CRMHandshakeView.swift |  81 ++++++++++++
+ Apps/CRM/Sources/WebCRM/DecisionsView.swift   |   1 +
+ Apps/CRM/Tests/CRMHandshakeTests.swift        |  70 ++++++++++
+ 4 files changed, 273 insertions(+)
+ create mode 100644 Apps/CRM/Sources/WebCRM/CRMHandshake.swift
+ create mode 100644 Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
+ create mode 100644 Apps/CRM/Tests/CRMHandshakeTests.swift
+
+diff --git a/Apps/CRM/Sources/WebCRM/CRMHandshake.swift b/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
+new file mode 100644
+index 0000000..5f7bc6e
+--- /dev/null
++++ b/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
+@@ -0,0 +1,121 @@
++import Foundation
++import SGitPeople
++
++/// The QR handshake that gives this device a CRM vault (Dinis Cruz, 9 Dec 2026, in cl-2.crm.ios's session: "the first
++/// thing that we need to do is the whole handshake, where I need to basically get the key from the mobile app, which I
++/// then give to the agent, so he can give me the Vault key, and this should be all use QR codes").
++///
++/// 1. This device makes its own pki.sgit.ai identity (an encryption half and a signing half), kept in the Keychain.
++/// 2. It shows its public key as pki.sgit.ai's key QR (`pki.sgit.ai/qr/key/v1`, a k1 code), as the web CRM's You page does.
++/// 3. The person gives that QR to the CRM's agent, which runs Site__Tool__CRM `crm/tools/seal-for.mjs`: the vault key
++///    (and the SG/Send token as a grant) sealed to this device's key and signed by the agent's key.
++/// 4. The person scans or pastes the sealed QR (`pki.sgit.ai/qr/sealed/v1`, an m1 code) here. It is opened only if it is
++///    sealed to this device, signed by a key pinned in `CRMTeamKeys`, and not expired.
++///
++/// The signing-only device key in TeamVault (crm/device-key/v1) stays as it is, for commits and the person's record.
++/// By cl-2.crm.ios@dinis, 9 Dec 2026. Apache-2.0.
++struct CRMHandshake {
++    static let identityName = "crm.handshake.identity"
++    static let keyKind = "pki.sgit.ai/qr/key/v1"
++
++    let store: any SecretStore
++
++    init(store: any SecretStore = KeychainStore()) { self.store = store }
++
++    /// This device's identity, made on first use (RSA-4096 and P-256, as pki.sgit.ai makes them). Never leaves the Keychain.
++    func identity(label: String) throws -> PKIIdentity {
++        if let data = store.get(Self.identityName), let saved = try? JSONDecoder().decode(PKIIdentity.self, from: data) {
++            return saved
++        }
++        let made = try PKI.generate(label: label)
++        store.set(Self.identityName, try JSONEncoder().encode(made))
++        return made
++    }
++
++    var hasIdentity: Bool { store.get(Self.identityName) != nil }
++
++    /// The key QR's text: `{"v":1,"kind":"pki.sgit.ai/qr/key/v1","fp","label","code"}`, in pki.sgit.ai's own key order
++    /// (message.js qrKey), so the agent's `parseQrText` takes it. Public: safe to show.
++    static func keyQRText(_ bundle: PKIBundle) throws -> String {
++        let label = String(bundle.label.unicodeScalars.filter { $0.value >= 0x20 && $0.value != 0x7f }.prefix(80))
++        let object: OrderedJSON = .object([("v", .number("1")), ("kind", .string(keyKind)),
++                                           ("fp", .string(bundle.signingFingerprint)), ("label", .string(label)),
++                                           ("code", .string(try PKI.keyCode(bundle)))])
++        return TeamVault.compact(object)
++    }
++
++    struct Received: Equatable {
++        /// The vault key or read key, as TeamVault.open(keyText:) takes it.
++        var vaultKey: String
++        /// The SG/Send access token, when the agent sealed one with it.
++        var token: String?
++        /// The signing fingerprint of the agent that sealed it, one of the pinned team keys.
++        var from: String
++        var text: String
++    }
++
++    enum Failure: Error, Equatable, LocalizedError {
++        case notSealed, notFromTheTeam, expired, noVaultKey
++
++        var errorDescription: String? {
++            switch self {
++            case .notSealed: "This is not a sealed CRM code for this device."
++            case .notFromTheTeam: "It was not signed by one of the CRM's agents, so it was not opened."
++            case .expired: "This code has expired: ask the agent for a new one."
++            case .noVaultKey: "It opened, but holds no vault key."
++            }
++        }
++    }
++
++    /// Opens a sealed QR's text (the JSON object, a bare m1 code or a pki.sgit.ai link) with `me`, trusting only `team`.
++    static func open(_ text: String, me: PKIIdentity, team: [PKIBundle], now: Date = Date()) throws -> Received {
++        guard text.count <= 3000, let envelope = SealedText.envelope(in: text) else { throw Failure.notSealed }
++        let opened: OpenedMessage
++        do { opened = try PeopleMessage.open(envelope: envelope, me: me, contacts: team, now: now) } catch { throw Failure.notSealed }
++        guard opened.trust == .contact, let from = opened.signer else { throw Failure.notFromTheTeam }
++        guard !opened.expired else { throw Failure.expired }
++        guard let key = vaultKey(in: opened.message.text) else { throw Failure.noVaultKey }
++        let token = opened.message.grant.map(\.token).flatMap { $0.isEmpty ? nil : $0 }
++        return Received(vaultKey: key, token: token, from: from, text: opened.message.text)
++    }
++
++    /// The first line of `text` that is a vault key or a read key. seal-for.mjs puts the key on a line of its own.
++    static func vaultKey(in text: String) -> String? {
++        let full = /^(sgit_private_vault_)?[a-z0-9]{16,64}:[a-z0-9]{4,32}$/
++        let read = /^(sgit_private_read_|sgit_rk1_|sgit_public_read_)[0-9a-f]{64}:[a-z0-9]{4,32}$/
++        for raw in text.split(whereSeparator: \.isNewline) {
++            let line = raw.trimmingCharacters(in: .whitespaces)
++            if line.wholeMatch(of: full) != nil || line.wholeMatch(of: read) != nil { return line }
++        }
++        return nil
++    }
++}
++
++/// The CRM agents' public keys this app trusts to hand it a vault key, pinned from Site__Tool__CRM `crm/team/keys/`
++/// (dev d6e0660): public halves only, each checked against its signing fingerprint. A key is added here by a reviewed
++/// commit, never at run time.
++enum CRMTeamKeys {
++    static let pinned: [(agent: String, signingFingerprint: String, json: String)] = [
++        // crm/team/keys/cl-2-crm-blackhat-eu-sovereignwebsite.json: the Black Hat cell's CRM agent.
++        ("cl-2.crm.blackhat-eu@dinis", "sha256:c312eee882a608ff",
++         #"{"v":1,"encrypt":"-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAyigIFgcJn2auu0Z1GHzL\nMnSKTAI2/55SmNjiERAvXyucJyT6wvjaLTFILLJaW5EEpXE+h+4D9XUMNEOfluxq\n0P0j6j4FXvnRJDEnIiQggTwZfLSp6QzZI5wp4SxGRzwQSCUDVgi92woGPHQPJ89X\nHZm2FdZz+0KoW5xZhHWmD8jjw2JXizzO0XnK0/E/8kwrlW86wj6miOirXevMdDE3\nWokymqH5mMpmDujhVWnHzfNoe50/jYtdhnc312bn9MGG6ZysvyhhsNDyxsoeeHrs\nvECrCCM6oCEkJHCAS7ZsFFK3eTNFjWvCzGgs37OlGP1w0cUjnsrnLciE+tWPRvWj\nuYAXdFWHhLoZWbxutNBhuh7Sc9TSHAE3C0mGnsULU5HrKQgpXqfhEvlLrMkd5TKt\nTeL7/uD6kDuNKSgDLfkTHijru64PNjml0C12Vqfc2a5fQ8I6DQPsjAzhRPj37e3i\nS9k3KQkfJX1h7hKEP+0V+9QxmcBp+d9BVCnDjz4jTe4IrzpRFqJugFDX41rRNRxN\nsNE/2cuMZI8dpbcgAJ1qKGfj5qET4mJZK8WnhCuKNeLbbyI7vmeWZViThnl/7AmB\n0JPUIpUGoHgoOdsJ5ahhPwthcPo1ySr8WngMmu3bacexhrpzxggfqsQGV1yEu3mf\nHYC9Zk0qU9D3lGdgFllsF/cCAwEAAQ==\n-----END PUBLIC KEY-----\n","sign":"-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErKKTEY3/CrInLksEIogigvwXZn/B\nKguV57vzfcReqP5slQTXJd7ZkGZUBHJWzchVs7p/qK+XAiCxUZbEmRD4aA==\n-----END PUBLIC KEY-----\n","label":"cl-2-crm-blackhat-eu-sovereignwebsite","fingerprint":"sha256:56f266b9349afdbe","signing_fingerprint":"sha256:c312eee882a608ff"}"#),
++    ]
++
++    static func bundles() -> [PKIBundle] {
++        pinned.compactMap { pin in
++            guard let value = try? PKI{"v":1,"encrypt":"-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAyigIFgcJn2auu0Z1GHzL\nMnSKTAI2/55SmNjiERAvXyucJyT6wvjaLTFILLJaW5EEpXE+h+4D9XUMNEOfluxq\n0P0j6j4FXvnRJDEnIiQggTwZfLSp6QzZI5wp4SxGRzwQSCUDVgi92woGPHQPJ89X\nHZm2FdZz+0KoW5xZhHWmD8jjw2JXizzO0XnK0/E/8kwrlW86wj6miOirXevMdDE3\nWokymqH5mMpmDujhVWnHzfNoe50/jYtdhnc312bn9MGG6ZysvyhhsNDyxsoeeHrs\nvECrCCM6oCEkJHCAS7ZsFFK3eTNFjWvCzGgs37OlGP1w0cUjnsrnLciE+tWPRvWj\nuYAXdFWHhLoZWbxutNBhuh7Sc9TSHAE3C0mGnsULU5HrKQgpXqfhEvlLrMkd5TKt\nTeL7/uD6kDuNKSgDLfkTHijru64PNjml0C12Vqfc2a5fQ8I6DQPsjAzhRPj37e3i\nS9k3KQkfJX1h7hKEP+0V+9QxmcBp+d9BVCnDjz4jTe4IrzpRFqJugFDX41rRNRxN\nsNE/2cuMZI8dpbcgAJ1qKGfj5qET4mJZK8WnhCuKNeLbbyI7vmeWZViThnl/7AmB\n0JPUIpUGoHgoOdsJ5ahhPwthcPo1ySr8WngMmu3bacexhrpzxggfqsQGV1yEu3mf\nHYC9Zk0qU9D3lGdgFllsF/cCAwEAAQ==\n-----END PUBLIC KEY-----\n","sign":"-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErKKTEY3/CrInLksEIogigvwXZn/B\nKguV57vzfcReqP5slQTXJd7ZkGZUBHJWzchVs7p/qK+XAiCxUZbEmRD4aA==\n-----END PUBLIC KEY-----\n","label":"cl-2-crm-blackhat-eu-sovereignwebsite","fingerprint":"sha256:56f266b9349afdbe","signing_fingerprint":"sha256:c312eee882a608ff"}(parsing: Data(pin.json.utf8)), let bundle = try? PKIBundle(json: value),
++                  bundle.signingFingerprint == pin.signingFingerprint else { return nil }
++            return bundle
++        }
++    }
++}
++
++extension TeamVault {
++    /// Opens the vault a sealed QR hands over, keeps its key (and token) in the Keychain, as `open(keyText:)` does.
++    func open(sealed text: String, me: PKIIdentity, team: [PKIBundle] = CRMTeamKeys.bundles()) async throws -> CRMHandshake.Received {
++        let received = try CRMHandshake.open(text, me: me, team: team)
++        try await open(keyText: received.vaultKey)
++        if let token = received.token { setToken(token) }
++        return received
++    }
++}
+diff --git a/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
+new file mode 100644
+index 0000000..10a7193
+--- /dev/null
++++ b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
+@@ -0,0 +1,81 @@
++import SGitPeople
++import SwiftUI
++import UIKit
++
++/// Get a CRM vault by QR: show this device's key QR, then scan or paste the sealed QR the CRM's agent sends back.
++/// By cl-2.crm.ios@dinis, 9 Dec 2026. Apache-2.0.
++struct CRMHandshakeView: View {
++    let team: TeamVault
++    var handshake = CRMHandshake()
++    @AppStorage("crm.myName") private var myName = ""
++    @State private var me: PKIIdentity?
++    @State private var pasted = ""
++    @State private var scanning = false
++    @State private var working = false
++    @State private var result: String?
++    @State private var problem: String?
++
++    private var label: String {
++        let device = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
++        let name = myName.trimmingCharacters(in: .whitespaces)
++        return name.isEmpty ? "SGit CRM on an \(device)" : "\(name)'s \(device) (SGit CRM)"
++    }
++
++    var body: some View {
++        List {
++            Section {
++                if let me, let text = try? CRMHandshake.keyQRText(me.bundle), let image = PeopleQR.image(text) {
++                    Image(decorative: image, scale: 1).interpolation(.none).resizable().scaledToFit()
++                        .frame(maxWidth: 300).frame(maxWidth: .infinity)
++                    Text(me.bundle.signingFingerprint).font(.body.monospaced()).textSelection(.enabled)
++                } else {
++                    Button("Make this device's key") { make() }
++                }
++            } header: {
++                Text("1. Your device's key")
++            } footer: {
++                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves never leave this device's Keychain.")
++            }
++            Section {
++                if QRScanner.canScan {
++                    Button { scanning = true } label: { Label("Scan the agent's QR", systemImage: "qrcode.viewfinder") }
++                }
++                TextField("Or paste the sealed code", text: $pasted, axis: .vertical)
++                    .font(.body.monospaced()).textInputAutocapitalization(.never).autocorrectionDisabled()
++                Button("Open it") { open(pasted) }.disabled(pasted.isEmpty || me == nil || working)
++            } header: {
++                Text("2. The vault key, sealed to this device")
++            } footer: {
++                Text("It opens only if it was sealed to this device and signed by one of the CRM's agents. The vault key is kept in this device's Keychain.")
++            }
++            if let result { Section { Text(result) } }
++            if let problem { Section { Text(problem).foregroundStyle(.red) } }
++        }
++        .navigationTitle("Get a vault by QR")
++        .task { if handshake.hasIdentity { make() } }
++        .sheet(isPresented: $scanning) {
++            QRScanner { text in scanning = false; open(text) }
++        }
++    }
++
++    private func make() {
++        do { me = try handshake.identity(label: label) } catch { problem = error.localizedDescription }
++    }
++
++    private func open(_ text: String) {
++        guard let me else { return }
++        working = true
++        problem = nil
++        Task {
++            defer { working = false }
++            do {
++                let got = try await team.open(sealed: text, me: me)
++                let agent = CRMTeamKeys.pinned.first { $0.signingFingerprint == got.from }?.agent ?? got.from
++                result = "Vault \(team.vaultID ?? "") opened, handed over by \(agent)\(got.token == nil ? "" : ", with its access token")."
++                pasted = ""
++            } catch {
++                problem = error.localizedDescription
++            }
++        }
++    }
++}
+diff --git a/Apps/CRM/Sources/WebCRM/DecisionsView.swift b/Apps/CRM/Sources/WebCRM/DecisionsView.swift
+index cb919f7..f05c5c6 100644
+--- a/Apps/CRM/Sources/WebCRM/DecisionsView.swift
++++ b/Apps/CRM/Sources/WebCRM/DecisionsView.swift
+@@ -91,6 +91,7 @@ struct DecisionsView: View {
+             }
+             Section {
+                 NavigationLink { DeviceKeyView(team: team) } label: { Label("This device's key", systemImage: "iphone.gen3") }
++                NavigationLink { CRMHandshakeView(team: team) } label: { Label("Get a vault by QR", systemImage: "qrcode") }
+             } footer: {
+                 Text(layout.person == nil ? "Add this \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone") to your record so the CRM knows it's you: open You on a browser you already use, then scan this device's QR." : "This device is on your record.")
+             }
+diff --git a/Apps/CRM/Tests/CRMHandshakeTests.swift b/Apps/CRM/Tests/CRMHandshakeTests.swift
+new file mode 100644
+index 0000000..abf878a
+--- /dev/null
++++ b/Apps/CRM/Tests/CRMHandshakeTests.swift
+@@ -0,0 +1,70 @@
++import Foundation
++import SGitPeople
++import Testing
++@testable import CRM
++
++/// The QR handshake (CRMHandshake): made-up keys and a made-up vault key only. By cl-2.crm.ios@dinis, 9 Dec 2026.
++struct CRMHandshakeTests {
++    static let madeUpKey = "sgit_private_vault_abcdefghijklmnop0123456789:abcd1234"
++
++    /// The text seal-for.mjs writes: a line about who it is for, then the key on its own line.
++    static func sealForText(_ key: String) -> String {
++        "For Example Person: the vault \"Example CRM (made up)\". This browser key (sha256:0000000000000000, \"x\") is recognised as Example Person's by an agent, 2026-12-09T09:00:00Z.\n\(key)\n"
++    }
++
++    @Test func findsTheVaultKeyLine() {
++        #expect(CRMHandshake.vaultKey(in: Self.sealForText(Self.madeUpKey)) == Self.madeUpKey)
++        let read = "sgit_private_read_" + String(repeating: "a1", count: 32) + ":abcd1234"
++        #expect(CRMHandshake.vaultKey(in: "hello\n\(read)") == read)
++        #expect(CRMHandshake.vaultKey(in: "no key here\nsgit_private_vault_TOOSHORT:x") == nil)
++    }
++
++    @Test func theTeamKeysAreThePinnedOnes() {
++        let bundles = CRMTeamKeys.bundles()
++        #expect(bundles.count == CRMTeamKeys.pinned.count)
++        #expect(bundles.map(\.signingFingerprint) == CRMTeamKeys.pinned.map(\.signingFingerprint))
++    }
++
++    @Test func theKeyQRIsPkiSgitAisShape() throws {
++        let me = try PKI.generate(label: "Example iPhone (made up)")
++        let text = try CRMHandshake.keyQRText(me.bundle)
++        #expect(text.hasPrefix(#"{"v":1,"kind":"pki.sgit.ai/qr/key/v1","fp":""#))
++        let object = try #require(try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
++        #expect(Set(object.keys) == ["v", "kind", "fp", "label", "code"])
++        #expect(object["fp"] as? String == me.bundle.signingFingerprint)
++        let back = try #require(PKI.parseKeyCode(try #require(object["code"] as? String)))
++        #expect(back.signingFingerprint == me.bundle.signingFingerprint)
++    }
++
++    @Test func aSealedKeyFromATeamKeyOpens() throws {
++        let me = try PKI.generate(label: "Example iPhone (made up)")
++        let agent = try PKI.generate(label: "example-crm-agent (made up)")
++        var message = PeopleMessage(kind: .text, from: agent.bundle.signingFingerprint, to: me.bundle.signingFingerprint,
++                                    text: Self.sealForText(Self.madeUpKey), expires: Date().addingTimeInterval(7 * 86_400))
++        message.grant = AccessGrant(endpoint: "https://dev.send.sgraph.ai", token: "made-up-token", name: "CRM")
++        let code = try message.sealedText(to: me.bundle, from: agent)
++        let qr = #"{"v":1,"kind":"pki.sgit.ai/qr/sealed/v1","to":""# + me.bundle.signingFingerprint + #"","code":""# + code + #""}"#
++        let got = try CRMHandshake.open(qr, me: me, team: [agent.bundle])
++        #expect(got.vaultKey == Self.madeUpKey)
++        #expect(got.token == "made-up-token")
++        #expect(got.from == agent.bundle.signingFingerprint)
++    }
++
++    @Test func aSealedKeyFromAnyoneElseIsRefused() throws {
++        let me = try PKI.generate(label: "Example iPhone (made up)")
++        let stranger = try PKI.generate(label: "stranger (made up)")
++        let message = PeopleMessage(kind: .text, from: stranger.bundle.signingFingerprint, to: me.bundle.signingFingerprint,
++                                    text: Self.sealForText(Self.madeUpKey))
++        let code = try message.sealedText(to: me.bundle, from: stranger)
++        #expect(throws: CRMHandshake.Failure.notFromTheTeam) { try CRMHandshake.open(code, me: me, team: CRMTeamKeys.bundles()) }
++        #expect(throws: CRMHandshake.Failure.notSealed) { try CRMHandshake.open("not a code", me: me, team: []) }
++    }
++
++    @Test func theIdentityIsMadeOnceAndKept() throws {
++        let handshake = CRMHandshake(store: MemoryStore())
++        #expect(!handshake.hasIdentity)
++        let first = try handshake.identity(label: "Example iPhone (made up)")
++        let again = try handshake.identity(label: "another label")
++        #expect(first.bundle.signingFingerprint == again.bundle.signingFingerprint)
++    }
++}
+-- 
+2.43.0
+
