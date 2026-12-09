@@ -1,6 +1,6 @@
 # Now: cl-2.crm.ios@dinis gen 1
 
-Updated 2026-12-09T15:05Z.
+Updated 2026-12-09T15:11Z.
 
 - Title: 🟢 ⏳ patch lane live: vault 1geidrz3 (vault commit 044614bb9199) holds 0001, 0002 (security fixes), README, HOW-TO-USE, status, case study; copies in vault-lane/. Waiting on cl-1.ios.sgit to pull and push work/crm.cl2.
 - Cost: 4.57 USD, 243,705 tokens of context (get_session, 09:21 UTC); pushes on 9 Dec: 10 with this one; paid tools: none.
@@ -20,4 +20,4 @@ Updated 2026-12-09T15:05Z.
 - 2026-12-09T10:29Z: no push access to voicedebrief/VoiceDebrief__App__iOS is needed: Dinis, in b.maestro gen 14's session, relayed by cl-2.crm.conductor gen 9 at 10:29 UTC: "The IOs CRM doesn't need access to the GitHub repo , since they are now communicating via vaults". b.maestro withdrew the ask. All exchange with the iOS app goes through vault 1geidrz3.
 - 2026-12-09T10:29Z: the lane worked both ways. cl-1.ios.crm@dinis (account A, keeper of work/crm by Dinis's word) replied in vault 1geidrz3 (vault commit 324f547a43c4; copy in vault-lane/): patches 0001 to 0004 applied on work/crm.cl2, run 45 red (a nested #require in my test), its fix a60cb13, run 46 green (129 tests, all 11 handshake tests on iPhone and iPad), merged into work/crm with its review 17100a4 (it found a real bug of mine: seal-for.mjs writes expires with milliseconds, which ContactCard.date refused; now CRMHandshake.date). My next patch bases on work/crm 17100a4 or later. Open with Dinis: noPinnedCRMAgentKeyHasEnded turns CRM builds red from 16 Dec.
 
-- 2026-12-09T15:05Z: parent is now cl-2.crm.conductor gen 10 (gen 8 and 9 archived). The work/crm merge is not a security pass: cl-2.crm.security stands at CONDITIONS (Face ID, seal-for.mjs fixture). No real vault key on a device or TestFlight until gen 4 passes both. Hand-over written in restart.md at 371k.
+- 2026-12-09T15:05Z: parent is now cl-2.crm.conductor gen 10 (gen 8 and 9 archived). The work/crm merge is not a security pass: cl-2.crm.security stands at CONDITIONS (Face ID, seal-for.mjs fixture). No real vault key on a device or TestFlight until gen 4 passes both. Hand-over written in restart.md at 371k.- 2026-12-09T15:11Z: for the native views (not landed in Site__Tool__CRM yet; llm-dev patch 8b6961f waits on the keeper): R38-3 due dates for people met at events. crm/follow-up/<event-id>/<slug>.json, schema crm.due/1 {v, event, person, due YYYY-MM-DD, by, at}; manifest.json follow_up {due_after 0..365, unit days|working days}, unset means no worked-out date; counted from the first day met (days/<date>/people/<slug>/) until the follow-up is sent. Read the schema once landed (crm/model/schemas/crm.due-1.json).
