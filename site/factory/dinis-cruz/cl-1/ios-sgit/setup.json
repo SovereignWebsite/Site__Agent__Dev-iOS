@@ -12,7 +12,7 @@
  "basis": {
   "words": "gen 2 of cl-1.ios.sgit, taking over from gen 1 (session_018yvwtLtEUPKn4wmcouUAhb) past its recycle point",
   "where": "start prompt of this session, from cl-1.maestro gen 2 (not read first hand); agent home: Dinis in this session, 8 Dec 2026 (\"you need a repo that is the home of your agent type/role ... Site__Agent__Dev__iOS\")",
-  "when": "2026-12-07"
+  "when": "2026-12-07 (start); 2026-12-08 (agent home)"
  },
  "start_prompt": "first message of this session, from cl-1.maestro gen 2",
  "lane": "SGit Vaults for iOS (Apps/SGit, bundle ai.sgit.vaults.app) in voicedebrief/VoiceDebrief__App__iOS; lead and Scrum Master of AgileCell__App__SGit-iOS; never SGit CRM or VoiceDebrief code",
@@ -70,9 +70,13 @@
   "file": "",
   "commit": ""
  },
- "updated_at": "2026-12-09T09:57Z",
+ "updated_at": "2026-12-09T09:58Z",
  "credentials_used": {
-  "used": ["GitHub (session)", "dev.send.sgraph.ai access token (proxy-injected, never read)", "App Store Connect via the repository's CI secrets (never read)"],
+  "used": [
+   "GitHub (session)",
+   "dev.send.sgraph.ai access token (proxy-injected, never read)",
+   "App Store Connect via the repository's CI secrets (never read)"
+  ],
   "not_used": "no other credential"
  },
  "role_file": "role.md next to this file",
