@@ -1,7 +1,12 @@
 # Restart: how a new session of cl-2.crm.ios@dinis takes over
 
 ## Hand-over (top block; read this first)
-- Gen 1, started 9 Dec 2026 ~09:10 UTC by cl-2.crm.conductor gen 8. No hand-over yet. State: plan.md drafted, waiting on option A or B.
+Written 2026-12-09T09:24Z by gen 1 (session_01Kw9UwEAvZmx9oFPrQGSKXs), near 290k of context; 4.57 USD at 09:21 UTC (get_session).
+- Lane: confirmed by Dinis in gen 1's session (event e591b891, 09:15:57 UTC 9 Dec). Licence: accountant PASS, security pass; JML and ABP wait only on the root compact hook (patch in compact-hook/, routed by the conductor to b.maestro for infra). Issuer: cl-2.licence-to-operate gen 12.
+- Dinis chose option A (about 09:18 UTC): build in voicedebrief/VoiceDebrief__App__iOS Apps/CRM, on my branch work/crm.cl2 from work/crm 0ad2168, leveraging that branch (WebCRM Swift port, TeamVault). plan.md sections 8 to 11 hold his brief and the order: QR handshake, native views, vault app from the vault, sync, version control screens.
+- Done locally, not pushed: the QR handshake, local commit 918ae98; the patch is in patches/ (git am on 0ad2168). The scratchpad clone dies with the session: rebuild the branch from the patch.
+- Waiting: b.maestro (via cl-2.crm.conductor gen 8) on who keeps work/crm (cl-1 or cl-4) and push access; cl-2.crm.security gen 2 on the patch review. No push to voicedebrief and no attach until the conductor says so.
+- Lesson: run bash tools/check.sh and read every failed line, not just the last (963c85a went red on the leak scan; fixed in 728ccc5). Build made-up vault keys from parts in tests.
 
 ## Steps for a new generation
 1. date -u. git clone --depth 1 (or pull) Site__Agent__Dev-iOS dev; read CLAUDE.md, START.md, then this area: agent.json, the top of now.md, role.md.

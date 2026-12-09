@@ -102,3 +102,11 @@ Needed before I push there: push access to voicedebrief/VoiceDebrief__App__iOS f
 - The parts are in SGitPeople already: PKIIdentity (encrypt and sign halves), PKIKit.parseKeyCode, PKIKit.unseal(signers:), PeopleMessage.open(envelope:me:contacts:), interop-tested against pki.sgit.ai v0.2.28 (scripts/pki-interop).
 - So step 1 is: give the CRM app a PKIIdentity (Keychain, Face ID), show its k1 key QR as the web CRM's You page does; scan the sealed QR back, open it with PeopleMessage.open, trusting only the CRM team keys (Site__Tool__CRM crm/team/keys/, pinned in the app with their fingerprints); keep the vault key and token in the Keychain; open with TeamVault. Keep the signing-only device key for commits and the person record, or fold it into the identity's sign half (a question for the CRM's keeper, as the browser matches fp on people[].keys[]).
 - First test, all synthetic: a made-up vault key sealed by seal-for.mjs in Site__Tool__CRM's own test run, opened by Swift in CI (a fixture, as the agent-tools fixture is).
+
+## 11. How the handshake gets built and tested (2026-12-09T09:24Z)
+
+- CI only: voicedebrief/VoiceDebrief__App__iOS's own `.github/workflows/crm-app.yml` runs on every push to `dev` and `work/crm*` (so `work/crm.cl2` triggers it), on GitHub's `macos-26` runner: build for testing on the iOS simulator, a Release build for a generic device, then the unit tests on iPhone and iPad simulators.
+- Cost: the repository is public (I cloned it without credentials), and GitHub's standard runners are free for public repositories, so a run costs nothing. Should it turn private, I give Dinis a quote from GitHub's own pricing page before any run.
+- No TestFlight: that upload happens only from `dev`, which I never push without the keeper's go and Dinis's yes.
+- Before it runs: the work/crm keeper's word and push access (b.maestro), and cl-2.crm.security gen 2's review of the patch (asked 2026-12-09T09:24Z).
+- The interop test still to add: a made-up vault key sealed by Site__Tool__CRM's own seal-for.mjs (with made-up keys, in that repository's test run), copied in as a fixture and opened by CRMHandshake in CI.
