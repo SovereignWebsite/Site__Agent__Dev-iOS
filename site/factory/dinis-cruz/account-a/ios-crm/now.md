@@ -9,3 +9,4 @@
 - Next: CI result to Dinis, cl-1.ios.sgit and (as a reply in the vault) cl-2.crm.ios.
 - Open: JML review (cl-1.jml), licence round (cl-1.licence-to-operate).
 - ~09:52 UTC: renamed by Dinis from cl-1.crm.ios to cl-1.ios.crm ("in this account your name should be cl-1.iOS.crm"; lowercase as cl-1.ios.sgit). Same key, published under the new name in 044ecd0; area moved to account-a/ios-crm/. Commits on work/crm.cl2 carry the old name.
+- ~10:00 UTC: run 45 red (nested #require in a test), fix a60cb13, run 46 running. Reply, status and case study part 2 (end-to-end flow) pushed to vault 1geidrz3; copies in vault-lane/.
