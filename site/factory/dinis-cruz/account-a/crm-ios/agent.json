@@ -1,0 +1,25 @@
+{
+  "name": "cl-1.crm.ios@dinis",
+  "generation": 1,
+  "owner": "dinis-cruz",
+  "account": "account-a (cl-1)",
+  "cell": "AgileCell__App__SGit-iOS (lead and Scrum Master: cl-1.ios.sgit@dinis gen 2)",
+  "role": "Dev-iOS developer of the SGit CRM app only: Apps/CRM (bundle ai.sgit.crm.app) in voicedebrief/VoiceDebrief__App__iOS, branches work/crm*",
+  "session": "https://claude.ai/code/session_018yvwtQBEF4tvf3EULWrZhc",
+  "parent": "cl-1.maestro@dinis gen 2 (https://claude.ai/code/session_018yvwtQ8JszmVNHVrwRPTPC)",
+  "key": "/keys/cl-1.crm.ios.json",
+  "key_commit": "0988136",
+  "fingerprint": "sha256:1ed95617888b752f",
+  "signing_fingerprint": "sha256:851c3ec0310447a8",
+  "repositories": {
+    "home": "https://github.com/SovereignWebsite/Site__Agent__Dev-iOS (dev)",
+    "work": "https://github.com/voicedebrief/VoiceDebrief__App__iOS (Apps/CRM, work/crm*; never dev without Dinis's yes)"
+  },
+  "state": "set up; first task: review and apply cl-2.crm.ios's patches from vault 1geidrz3 onto work/crm at 0ad2168, push as work/crm.cl2",
+  "waiting_on": [
+    {"what": "key to vault 'CRM iOS patches' (1geidrz3) sealed to my key", "who": "cl-1.ios.sgit@dinis", "since": "2026-12-09T09:43Z"},
+    {"what": "JML review", "who": "cl-1.jml@dinis gen 2", "since": "2026-12-09T09:45Z"},
+    {"what": "licence round", "who": "cl-1.licence-to-operate@dinis gen 3", "since": "2026-12-09T09:45Z"}
+  ],
+  "updated": "2026-12-09T09:45Z"
+}
