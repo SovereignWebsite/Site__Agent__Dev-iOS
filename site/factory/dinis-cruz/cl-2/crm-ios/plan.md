@@ -94,3 +94,11 @@ Revised order, on my own branch `work/crm.cl2` made from `work/crm` (never dev w
 5. Version control screens (commit graph, signer, field-by-field diff, a record as it was).
 
 Needed before I push there: push access to voicedebrief/VoiceDebrief__App__iOS for this session (attach), and a word with whoever keeps `work/crm` now (the cl-4 CRM team or account A), through my conductor and b.maestro, so two agents do not work the same branch.
+
+## 10. The handshake, refined from work/crm (read by clone, 0ad2168, 2026-12-09T09:20Z)
+
+- What exists: TeamVault.swift's device key is a signing key only. Its QR (crm/device-key/v1: v, kind, fp, the public signing key) puts the device on a person's record; its own comment says "No k1 code: this key has no RSA half". So nothing can be sealed to it, and today the vault key reaches the app as a plain key QR.
+- What Dinis's handshake needs: crm/tools/seal-for.mjs takes a pki.sgit.ai key code (k1, with an encrypt half) and returns a sealed, signed QR (pki v0.2.28 compose, sealMessage, qrSealed), with the vault key and the SG/Send token inside.
+- The parts are in SGitPeople already: PKIIdentity (encrypt and sign halves), PKIKit.parseKeyCode, PKIKit.unseal(signers:), PeopleMessage.open(envelope:me:contacts:), interop-tested against pki.sgit.ai v0.2.28 (scripts/pki-interop).
+- So step 1 is: give the CRM app a PKIIdentity (Keychain, Face ID), show its k1 key QR as the web CRM's You page does; scan the sealed QR back, open it with PeopleMessage.open, trusting only the CRM team keys (Site__Tool__CRM crm/team/keys/, pinned in the app with their fingerprints); keep the vault key and token in the Keychain; open with TeamVault. Keep the signing-only device key for commits and the person record, or fold it into the identity's sign half (a question for the CRM's keeper, as the browser matches fp on people[].keys[]).
+- First test, all synthetic: a made-up vault key sealed by seal-for.mjs in Site__Tool__CRM's own test run, opened by Swift in CI (a fixture, as the agent-tools fixture is).
