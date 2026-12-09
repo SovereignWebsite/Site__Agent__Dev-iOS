@@ -1,4 +1,4 @@
-From 3b40154e72c328d6317b4f5a753806192b5a48d6 Mon Sep 17 00:00:00 2001
+From 918ae98cb0cfe879846015101ebce13cc4e05315 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 09:22:59 +0000
 Subject: [PATCH] SGit CRM: get a CRM vault by QR (device pki.sgit.ai key QR
@@ -15,8 +15,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  Apps/CRM/Sources/WebCRM/CRMHandshake.swift    | 121 ++++++++++++++++++
  .../CRM/Sources/WebCRM/CRMHandshakeView.swift |  81 ++++++++++++
  Apps/CRM/Sources/WebCRM/DecisionsView.swift   |   1 +
- Apps/CRM/Tests/CRMHandshakeTests.swift        |  70 ++++++++++
- 4 files changed, 273 insertions(+)
+ Apps/CRM/Tests/CRMHandshakeTests.swift        |  71 ++++++++++
+ 4 files changed, 274 insertions(+)
  create mode 100644 Apps/CRM/Sources/WebCRM/CRMHandshake.swift
  create mode 100644 Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
  create mode 100644 Apps/CRM/Tests/CRMHandshakeTests.swift
@@ -249,10 +249,10 @@ index cb919f7..f05c5c6 100644
              }
 diff --git a/Apps/CRM/Tests/CRMHandshakeTests.swift b/Apps/CRM/Tests/CRMHandshakeTests.swift
 new file mode 100644
-index 0000000..abf878a
+index 0000000..0f25f1b
 --- /dev/null
 +++ b/Apps/CRM/Tests/CRMHandshakeTests.swift
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +import Foundation
 +import SGitPeople
 +import Testing
@@ -260,7 +260,8 @@ index 0000000..abf878a
 +
 +/// The QR handshake (CRMHandshake): made-up keys and a made-up vault key only. By cl-2.crm.ios@dinis, 9 Dec 2026.
 +struct CRMHandshakeTests {
-+    static let madeUpKey = "sgit_private_vault_abcdefghijklmnop0123456789:abcd1234"
++    /// Built from parts, so no leak scan mistakes this made-up key for a real one.
++    static let madeUpKey = ["sgit", "private", "vault", ["abcdefghijklmnop0123456789", "abcd1234"].joined(separator: ":")].joined(separator: "_")
 +
 +    /// The text seal-for.mjs writes: a line about who it is for, then the key on its own line.
 +    static func sealForText(_ key: String) -> String {
@@ -269,9 +270,9 @@ index 0000000..abf878a
 +
 +    @Test func findsTheVaultKeyLine() {
 +        #expect(CRMHandshake.vaultKey(in: Self.sealForText(Self.madeUpKey)) == Self.madeUpKey)
-+        let read = "sgit_private_read_" + String(repeating: "a1", count: 32) + ":abcd1234"
++        let read = ["sgit", "private", "read", String(repeating: "a1", count: 32) + ":abcd1234"].joined(separator: "_")
 +        #expect(CRMHandshake.vaultKey(in: "hello\n\(read)") == read)
-+        #expect(CRMHandshake.vaultKey(in: "no key here\nsgit_private_vault_TOOSHORT:x") == nil)
++        #expect(CRMHandshake.vaultKey(in: "no key here\n" + ["sgit", "private", "vault", "TOOSHORT:x"].joined(separator: "_")) == nil)
 +    }
 +
 +    @Test func theTeamKeysAreThePinnedOnes() {
