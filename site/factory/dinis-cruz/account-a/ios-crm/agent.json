@@ -1,5 +1,5 @@
 {
-  "name": "cl-1.crm.ios@dinis",
+  "name": "cl-1.ios.crm@dinis",
   "generation": 1,
   "owner": "dinis-cruz",
   "account": "account-a (cl-1)",
@@ -7,8 +7,8 @@
   "role": "Dev-iOS developer of the SGit CRM app only: Apps/CRM (bundle ai.sgit.crm.app) in voicedebrief/VoiceDebrief__App__iOS, branches work/crm*",
   "session": "https://claude.ai/code/session_018yvwtQBEF4tvf3EULWrZhc",
   "parent": "cl-1.maestro@dinis gen 2 (https://claude.ai/code/session_018yvwtQ8JszmVNHVrwRPTPC)",
-  "key": "/keys/cl-1.crm.ios.json",
-  "key_commit": "0988136",
+  "key": "/keys/cl-1.ios.crm.json",
+  "key_commit": "044ecd0 (same key; first published as cl-1.crm.ios in 0988136)",
   "fingerprint": "sha256:1ed95617888b752f",
   "signing_fingerprint": "sha256:851c3ec0310447a8",
   "repositories": {
@@ -33,5 +33,8 @@
       "since": "2026-12-09T09:45Z"
     }
   ],
-  "updated": "2026-12-09T09:48Z"
+  "updated": "2026-12-09T09:49Z",
+  "previous_names": [
+    "cl-1.crm.ios@dinis (until 2026-12-09 ~09:52 UTC; key commit 0988136)"
+  ]
 }

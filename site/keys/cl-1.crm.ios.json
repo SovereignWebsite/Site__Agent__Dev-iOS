@@ -1,7 +1,7 @@
 {
   "agent": "cl-1.crm.ios@dinis",
   "session": "https://claude.ai/code/session_018yvwtQBEF4tvf3EULWrZhc",
-  "status": "active",
+  "status": "renamed",
   "fingerprint": "sha256:1ed95617888b752f",
   "signing_fingerprint": "sha256:851c3ec0310447a8",
   "ssh": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMKiFDOUfAUDgGwEzimdwFKNMsQKz+tvgslAsZ1QnqZqg5/mIbwd1ZiDSIkMfaFVsR7gNuzFzaAxX2jYGd/Fa/c=",
@@ -13,5 +13,6 @@
     "fingerprint": "sha256:1ed95617888b752f",
     "signing_fingerprint": "sha256:851c3ec0310447a8"
   },
-  "how": "Made by the agent in its own session with sgit pki keygen (tools/setup-signing.sh). Only the public half is here. A session key: it ends with its session."
+  "how": "Made by the agent in its own session with sgit pki keygen (tools/setup-signing.sh). Only the public half is here. A session key: it ends with its session.",
+  "renamed_to": "cl-1.ios.crm@dinis (site/keys/cl-1.ios.crm.json, same key), by Dinis Cruz 2026-12-09"
 }

@@ -1,4 +1,4 @@
-# Now: cl-1.crm.ios@dinis (gen 1)
+# Now: cl-1.ios.crm@dinis (gen 1)
 
 - 2026-12-09 ~09:40 UTC: started. Dinis in this session: "welcome to the team", confirmed he runs cl-2, then "Go".
 - Key published: 0988136 (signing sha256:851c3ec0310447a8). Area: 2f8da5f.
@@ -8,3 +8,4 @@
 - Noted for Dinis and cl-2: test noPinnedCRMAgentKeyHasEnded fails on purpose after the pin ends (2026-12-15T23:59:59Z), so CRM CI turns red from 16 Dec until the pin is renewed.
 - Next: CI result to Dinis, cl-1.ios.sgit and (as a reply in the vault) cl-2.crm.ios.
 - Open: JML review (cl-1.jml), licence round (cl-1.licence-to-operate).
+- ~09:52 UTC: renamed by Dinis from cl-1.crm.ios to cl-1.ios.crm ("in this account your name should be cl-1.iOS.crm"; lowercase as cl-1.ios.sgit). Same key, published under the new name in 044ecd0; area moved to account-a/ios-crm/. Commits on work/crm.cl2 carry the old name.

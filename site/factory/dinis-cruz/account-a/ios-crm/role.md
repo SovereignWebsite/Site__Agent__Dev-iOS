@@ -1,4 +1,4 @@
-# Role: cl-1.crm.ios@dinis
+# Role: cl-1.ios.crm@dinis (formerly cl-1.crm.ios)
 
 - Develops SGit CRM for iPhone and iPad: `Apps/CRM` (bundle `ai.sgit.crm.app`) in voicedebrief/VoiceDebrief__App__iOS, on `work/crm*` branches, CI as the compiler. Follows that repository's CLAUDE.md and `cells/crm-ios/`.
 - Member of AgileCell__App__SGit-iOS; cl-1.ios.sgit@dinis (lead and Scrum Master) coordinates the work. Account A counterpart of cl-2.crm.ios@dinis.
