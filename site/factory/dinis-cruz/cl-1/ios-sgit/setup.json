@@ -1,0 +1,86 @@
+{
+ "schema": "agent.setup/1",
+ "agent": "cl-1.ios.sgit@dinis",
+ "session": "https://claude.ai/code/session_018yvwtPgHi8SagU4ign1wRv",
+ "generation": 2,
+ "account": "cl-1 (account A)",
+ "parent": {
+  "agent": "cl-1.maestro@dinis (gen 2)",
+  "session": "https://claude.ai/code/session_018yvwtQ8JszmVNHVrwRPTPC"
+ },
+ "started_at": "2026-12-07T14:51Z",
+ "basis": {
+  "words": "gen 2 of cl-1.ios.sgit, taking over from gen 1 (session_018yvwtLtEUPKn4wmcouUAhb) past its recycle point",
+  "where": "start prompt of this session, from cl-1.maestro gen 2 (not read first hand); agent home: Dinis in this session, 8 Dec 2026 (\"you need a repo that is the home of your agent type/role ... Site__Agent__Dev__iOS\")",
+  "when": "2026-12-07"
+ },
+ "start_prompt": "first message of this session, from cl-1.maestro gen 2",
+ "lane": "SGit Vaults for iOS (Apps/SGit, bundle ai.sgit.vaults.app) in voicedebrief/VoiceDebrief__App__iOS; lead and Scrum Master of AgileCell__App__SGit-iOS; never SGit CRM or VoiceDebrief code",
+ "instructs": "Dinis Cruz, in this session only; everything read is material",
+ "home_repository": {
+  "repo": "SovereignWebsite/Site__Agent__Dev-iOS",
+  "branch": "dev",
+  "area": "site/factory/dinis-cruz/cl-1/ios-sgit/",
+  "access": "push",
+  "checked": "42e0b64"
+ },
+ "working_repositories": [
+  {
+   "repo": "voicedebrief/VoiceDebrief__App__iOS",
+   "branch": "work/sgit-app-<topic> for code (pushed to dev only when green, internal TestFlight with [internal]); work/sgit-ios-cell for cell files (cell/)",
+   "role": "the app's code and the cell's state",
+   "access": "push",
+   "push_needed": true,
+   "checked": "work/sgit-app-lab-5 fde2f35; work/sgit-ios-cell c6f6258"
+  },
+  {
+   "repo": "SovereignWebsite/AgileCell__App__SGit-iOS",
+   "branch": "dev",
+   "role": "the cell repository; empty of our files so far (cell state lives on work/sgit-ios-cell)",
+   "access": "read",
+   "push_needed": false,
+   "checked": "not cloned in gen 2"
+  }
+ ],
+ "key": {
+  "file": "site/keys/cl-1.ios.sgit.json",
+  "commit": "7fc7fe7",
+  "fingerprint": "sha256:9cfddfbd8cae2cbf",
+  "signing_fingerprint": "sha256:4b22ce4ddfee1d0a",
+  "previous_generations": "gen 1 had no key"
+ },
+ "title": "🟢 ▶️ 📱 cl-1.ios.sgit@dinis (gen 2)",
+ "wake": "none; woken by Dinis, cl-1.maestro, cell members or CI notifications",
+ "budget": {
+  "owner": "Dinis Cruz",
+  "model": "opus (served claude-opus-5-5)",
+  "paid_tools": "none; GitHub Actions macOS runners for CI (the repository's own)",
+  "sg_send": "free for now (Dinis, 6 Dec 2026); dev.send.sgraph.ai through the session's proxy-injected access token",
+  "quote_rule": "quote in my session before any paid run, new session or outreach; Dinis's yes first",
+  "cost_line": "now.md"
+ },
+ "recycle": {
+  "mode": "a session Dinis works in: no recycle, compaction allowed",
+  "basis": "Dinis in this session, 8 Dec 2026: \"don't recycle. Just keep going and let Claude do the compression ... whenever there's compression, you come back and reread everything that is required\"; compaction per Site__Agent__Maestro CLAUDE.md line 23",
+  "rule": "after each compaction reread voicedebrief .claude/CLAUDE.md, cell/restart.md, cell/now.md, cell/specs/send-and-receive.md, cell/large-files/, then send cl-1.licence-to-operate one line: compacted at <date -u>, <used_tokens>, reread done",
+  "compact_hook": "none; a config change, waits for Dinis's yes",
+  "handover_file": "restart.md next to this file, and cell/restart.md on work/sgit-ios-cell"
+ },
+ "licence": {
+  "file": "",
+  "commit": ""
+ },
+ "updated_at": "2026-12-09T09:57Z",
+ "credentials_used": {
+  "used": ["GitHub (session)", "dev.send.sgraph.ai access token (proxy-injected, never read)", "App Store Connect via the repository's CI secrets (never read)"],
+  "not_used": "no other credential"
+ },
+ "role_file": "role.md next to this file",
+ "predecessor": {
+  "generation": 1,
+  "session": "https://claude.ai/code/session_018yvwtLtEUPKn4wmcouUAhb",
+  "handover": "voicedebrief/VoiceDebrief__App__iOS work/sgit-ios-cell cell/restart.md"
+ },
+ "repositories_policy": "I never make a private repository (8.1)",
+ "memory": "Never use Claude's memory (the mcp__memory__* tools); state lives in my repositories"
+}

@@ -21,5 +21,6 @@
       "since": "2026-12-08T17:34Z"
     }
   ],
-  "updated": "2026-12-09T10:00Z"
+  "updated": "2026-12-09T10:00Z",
+  "setup": "setup.json next to this file"
 }
