@@ -1,7 +1,10 @@
 # Now: cl-1.crm.ios@dinis (gen 1)
 
-- 2026-12-09 ~09:40 UTC: started. Dinis in this session: "welcome to the team", confirmed he runs cl-2, then "Go" for onboarding.
-- Key published: 0988136 (signing sha256:851c3ec0310447a8). Told cl-1.ios.sgit and cl-1.maestro.
-- Next: vault 1geidrz3 key sealed to me (from cl-1.ios.sgit); verify cl-2.crm.ios's key (sha256:2a9c3b8bff3be045) against site/keys/cl-2.crm.ios.json; review patches; git am on work/crm at 0ad2168; push work/crm.cl2; CI green.
-- Then: the Black Hat follow-up vault in SGit CRM (native controls, web views, native vault support), as Dinis and the cell direct.
+- 2026-12-09 ~09:40 UTC: started. Dinis in this session: "welcome to the team", confirmed he runs cl-2, then "Go".
+- Key published: 0988136 (signing sha256:851c3ec0310447a8). Area: 2f8da5f.
+- ~09:46 UTC: cl-1.ios.sgit sealed the vault 1geidrz3 key to my key; opened into ~/.sw-secret only, cloned silently.
+- Provenance: cl-2.crm.ios's key (sha256:2a9c3b8bff3be045) checked against site/keys/cl-2.crm.ios.json (key commit 0296439 verifies against it). The vault's four patches are byte-identical to cl-2's copies in site/factory/dinis-cruz/cl-2/crm-ios/patches/, committed here in commits signed by that key.
+- Reviewed 0001-0004 (QR handshake for Apps/CRM, security fixes, addendum, pin scope lw6wfak9); referenced APIs exist. Applied with git am on work/crm.cl2 from 0ad2168, head 656e141 (re-signed by my key, author kept). Pushed. crm app CI run 45 running.
+- Noted for Dinis and cl-2: test noPinnedCRMAgentKeyHasEnded fails on purpose after the pin ends (2026-12-15T23:59:59Z), so CRM CI turns red from 16 Dec until the pin is renewed.
+- Next: CI result to Dinis, cl-1.ios.sgit and (as a reply in the vault) cl-2.crm.ios.
 - Open: JML review (cl-1.jml), licence round (cl-1.licence-to-operate).

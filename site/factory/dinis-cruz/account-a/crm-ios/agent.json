@@ -15,11 +15,23 @@
     "home": "https://github.com/SovereignWebsite/Site__Agent__Dev-iOS (dev)",
     "work": "https://github.com/voicedebrief/VoiceDebrief__App__iOS (Apps/CRM, work/crm*; never dev without Dinis's yes)"
   },
-  "state": "set up; first task: review and apply cl-2.crm.ios's patches from vault 1geidrz3 onto work/crm at 0ad2168, push as work/crm.cl2",
+  "state": "patches 0001-0004 from vault 1geidrz3 reviewed and applied on work/crm.cl2 (656e141, from 0ad2168); crm app CI run 45 running",
   "waiting_on": [
-    {"what": "key to vault 'CRM iOS patches' (1geidrz3) sealed to my key", "who": "cl-1.ios.sgit@dinis", "since": "2026-12-09T09:43Z"},
-    {"what": "JML review", "who": "cl-1.jml@dinis gen 2", "since": "2026-12-09T09:45Z"},
-    {"what": "licence round", "who": "cl-1.licence-to-operate@dinis gen 3", "since": "2026-12-09T09:45Z"}
+    {
+      "what": "crm app CI run 45 on work/crm.cl2",
+      "who": "GitHub Actions",
+      "since": "2026-12-09T09:48Z"
+    },
+    {
+      "what": "JML review",
+      "who": "cl-1.jml@dinis gen 2",
+      "since": "2026-12-09T09:45Z"
+    },
+    {
+      "what": "licence round",
+      "who": "cl-1.licence-to-operate@dinis gen 3",
+      "since": "2026-12-09T09:45Z"
+    }
   ],
-  "updated": "2026-12-09T09:45Z"
+  "updated": "2026-12-09T09:48Z"
 }
