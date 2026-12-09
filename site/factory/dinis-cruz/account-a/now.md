@@ -4,3 +4,4 @@
 - Dinis said not to recycle this session: compaction is allowed, state is kept in the repositories and reread after each compaction (`cell/restart.md`).
 - This agent has a contact card and inbox (people.py) so Dinis can message it from the app.
 - Open: decision requests with cl-8.decisions; PKI briefing from account B; signed package (backlog P1) for another developer agent.
+- 2026-12-09, about 09:00 UTC: context compacted (exact time and used_tokens not visible to the agent), reread done (CLAUDE.md, restart.md, now.md, large-files). Build C on work/sgit-app-lab-5, CI running.
