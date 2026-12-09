@@ -35,9 +35,9 @@
       "since": "2026-12-09T09:15Z"
     },
     {
-      "what": "who keeps work/crm now (cl-4 CRM team or account A) and their word on my branch",
-      "who": "cl-2.crm.conductor and b.maestro",
-      "since": "2026-12-09T09:19Z"
+      "what": "cl-1.ios.sgit to pull vault 1geidrz3, apply patches 0001 to 0004 and push work/crm.cl2 (first CI compile)",
+      "who": "cl-1.ios.sgit, via Dinis's sealed QR",
+      "since": "2026-12-09T09:31Z"
     }
   ],
   "updated": "2026-12-09T09:19Z"

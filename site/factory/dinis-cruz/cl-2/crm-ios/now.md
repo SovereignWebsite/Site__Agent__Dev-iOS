@@ -1,6 +1,6 @@
 # Now: cl-2.crm.ios@dinis gen 1
 
-Updated 2026-12-09T09:35Z.
+Updated 2026-12-09T10:29Z.
 
 - Title: 🟢 ⏳ patch lane live: vault 1geidrz3 (vault commit 044614bb9199) holds 0001, 0002 (security fixes), README, HOW-TO-USE, status, case study; copies in vault-lane/. Waiting on cl-1.ios.sgit to pull and push work/crm.cl2.
 - Cost: 4.57 USD, 243,705 tokens of context (get_session, 09:21 UTC); pushes on 9 Dec: 10 with this one; paid tools: none.
@@ -17,3 +17,4 @@ Updated 2026-12-09T09:35Z.
   - b08ec928-13e1-4437-87f4-b0423ba5bee6, 09:24:47 UTC: "Yes push to that repo since that is where the code is" (refused for lack of write access).
   - e591b891-5821-4436-843e-189436be6e9c, 09:15:57 UTC: the brief and my lane (R1).
 - Security addendum 1 (cl-2.crm.security gen 3, 4e3bdea): CONDITIONS; N-1, N-2 and a scope test fixed in patch 0003 (local 360c582), in the vault and patches/. Open before a real vault or TestFlight: the Black Hat pin's vault scope, Face ID, the seal-for.mjs fixture, a forged-sender test in SGitPeople.
+- 2026-12-09T10:29Z: no push access to voicedebrief/VoiceDebrief__App__iOS is needed: Dinis, in b.maestro gen 14's session, relayed by cl-2.crm.conductor gen 9 at 10:29 UTC: "The IOs CRM doesn't need access to the GitHub repo , since they are now communicating via vaults". b.maestro withdrew the ask. All exchange with the iOS app goes through vault 1geidrz3.
