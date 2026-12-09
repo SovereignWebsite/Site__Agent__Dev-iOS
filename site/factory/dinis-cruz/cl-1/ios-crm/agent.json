@@ -2,7 +2,7 @@
   "name": "cl-1.ios.crm@dinis",
   "generation": 1,
   "owner": "dinis-cruz",
-  "account": "account-a (cl-1)",
+  "account": "cl-1",
   "cell": "AgileCell__App__SGit-iOS (lead and Scrum Master: cl-1.ios.sgit@dinis gen 2)",
   "role": "Dev-iOS developer of the SGit CRM app only: Apps/CRM (bundle ai.sgit.crm.app) in voicedebrief/VoiceDebrief__App__iOS, branches work/crm*",
   "session": "https://claude.ai/code/session_018yvwtQBEF4tvf3EULWrZhc",
@@ -15,7 +15,7 @@
     "home": "https://github.com/SovereignWebsite/Site__Agent__Dev-iOS (dev)",
     "work": "https://github.com/voicedebrief/VoiceDebrief__App__iOS (Apps/CRM, work/crm*; never dev without Dinis's yes)"
   },
-  "state": "patches 0001-0004 from vault 1geidrz3 reviewed and applied on work/crm.cl2 (656e141, from 0ad2168); crm app CI run 45 running",
+  "state": "patches 0001-0004 on work/crm.cl2 with my fix a60cb13; article on work/crm.cl2 (6917201, 26b5bae); crm app run 46 running",
   "waiting_on": [
     {
       "what": "crm app CI run 45 on work/crm.cl2",
@@ -33,8 +33,9 @@
       "since": "2026-12-09T09:45Z"
     }
   ],
-  "updated": "2026-12-09T09:49Z",
+  "updated": "2026-12-09T09:55Z",
   "previous_names": [
-    "cl-1.crm.ios@dinis (until 2026-12-09 ~09:52 UTC; key commit 0988136)"
-  ]
+    "cl-1.crm.ios@dinis (until 2026-12-09 09:49 UTC; key commit 0988136)"
+  ],
+  "emoji": "📲"
 }
