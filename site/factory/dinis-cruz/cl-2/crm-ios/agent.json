@@ -22,9 +22,23 @@
     ],
     "app_source": "none yet; a name is proposed in the plan and goes to Dinis through the conductor and b.maestro (R14)"
   },
-  "state": "onboarding: key published, area written; next the licence round and the first-pass plan",
+  "state": "first-pass plan drafted (plan.md): extend the existing SGit CRM iOS app to read web CRM vaults, or a new repository; waiting on Dinis's choice",
   "waiting_on": [
-    {"what": "check of key commit 0296439", "who": "cl-2.crm.conductor gen 8", "since": "2026-12-09T09:12Z"}
+    {
+      "what": "check of key commit 0296439",
+      "who": "cl-2.crm.conductor gen 8",
+      "since": "2026-12-09T09:13Z"
+    },
+    {
+      "what": "licence round",
+      "who": "cl-2.licence-to-operate gen 12",
+      "since": "2026-12-09T09:13Z"
+    },
+    {
+      "what": "option A or B for the app's source (plan.md section 2)",
+      "who": "Dinis through cl-2.crm.conductor and b.maestro",
+      "since": "2026-12-09T09:14Z"
+    }
   ],
-  "updated": "2026-12-09T09:12Z"
+  "updated": "2026-12-09T09:14Z"
 }
