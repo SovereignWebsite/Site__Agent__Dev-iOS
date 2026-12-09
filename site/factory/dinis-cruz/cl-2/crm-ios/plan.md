@@ -75,3 +75,22 @@ Build order, each a green CI step:
 5. **Version control, visualised.** A history screen per vault, per record and per file: the commit graph (branches from each device and agent, merges), who signed each commit (key fingerprint matched to the team keys), what changed (a diff of the JSON record, field by field), and going back to see a record as it was. SGitVault already walks commits and parents (VaultSync commits(from:stopAt:)).
 
 Where the code goes is still option A or B (section 2): his choice.
+
+## 9. Decision: option A (2026-12-09T09:19Z)
+
+Dinis, in my session, about 09:18 UTC 9 Dec: "Yes, A) add to the existing sgit iOS repo, also see the latest work that we'll be doing there. And we can leverage that work".
+
+What the latest work holds (voicedebrief/VoiceDebrief__App__iOS, read by clone):
+- **`work/crm`, head 0ad2168 (2 Dec), green (crm-app.yml run 43), never landed on dev** (waits on Dinis, org-dec00026). Its restart note (`cells/crm-ios/`, by crm.ios@sgit.dinis, written when the CRM team moved from account A to cl-4) lists, in `Apps/CRM/Sources/WebCRM/`: the web CRM's model already ported to Swift (`WebCRM.swift`: readVault, checkDecision, leadEditFile, answerFiles, decisionGraph; `OrderedJSON.swift` writes files byte for byte as the web does); `TeamVault.swift` (opens a CRM vault by a key given as a QR picture, answers decisions as one signed commit, this device's signing key in `crm/device-key/v1` form); Decisions native; `CRMLayout.swift` (sectionsFor; other sections open the website); Ask the CRM on the device's own model, pinned to the CRM's shared agent-tools fixture.
+- **`work/sgit-app-large-upload` (8 Dec)**: SGit Vaults labs, including POC 8, talking to an agent with messages sealed through SGitPeople.
+
+So I drop the JavaScriptCore idea (section 3): the Swift port exists and is tested against the CRM's fixtures; I build on it and keep it level with crm.mjs.
+
+Revised order, on my own branch `work/crm.cl2` made from `work/crm` (never dev without the keeper's go and Dinis's yes):
+1. Handshake: the device key QR already exists; add opening a sealed, signed vault key QR from the CRM agent (seal-for.mjs, pki.sgit.ai v0.2.28 via SGitPeople), keys in the Keychain.
+2. Native contacts (people, companies), actions, lead board, follow-ups and views from WebCRM.swift, instead of opening the website.
+3. The vault app from the vault in a WKWebView with a window.sg bridge.
+4. Sync (local copy, own branch, merge, signed commits).
+5. Version control screens (commit graph, signer, field-by-field diff, a record as it was).
+
+Needed before I push there: push access to voicedebrief/VoiceDebrief__App__iOS for this session (attach), and a word with whoever keeps `work/crm` now (the cl-4 CRM team or account A), through my conductor and b.maestro, so two agents do not work the same branch.

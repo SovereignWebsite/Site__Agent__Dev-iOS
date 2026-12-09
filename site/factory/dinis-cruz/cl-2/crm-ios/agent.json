@@ -20,9 +20,9 @@
       "https://github.com/SovereignWebsite/Site__Tool__CRM",
       "https://github.com/SovereignWebsite/AgileCell__App__SGit-iOS"
     ],
-    "app_source": "none yet; a name is proposed in the plan and goes to Dinis through the conductor and b.maestro (R14)"
+    "app_source": "voicedebrief/VoiceDebrief__App__iOS Apps/CRM, my branch work/crm.cl2 from work/crm (Dinis, option A, ~09:18 UTC 9 Dec)"
   },
-  "state": "Dinis's brief recorded (plan.md section 8: QR handshake, vault read, vault apps, sync, version control); asking him option A or B",
+  "state": "option A chosen by Dinis (plan.md section 9): build on work/crm in VoiceDebrief__App__iOS; next: access and the keeper's word",
   "waiting_on": [
     {
       "what": "licence re-checks of the fix commit",
@@ -35,10 +35,10 @@
       "since": "2026-12-09T09:15Z"
     },
     {
-      "what": "option A or B for the app's source (plan.md section 2)",
-      "who": "Dinis through cl-2.crm.conductor and b.maestro",
-      "since": "2026-12-09T09:14Z"
+      "what": "who keeps work/crm now (cl-4 CRM team or account A) and their word on my branch",
+      "who": "cl-2.crm.conductor and b.maestro",
+      "since": "2026-12-09T09:19Z"
     }
   ],
-  "updated": "2026-12-09T09:16Z"
+  "updated": "2026-12-09T09:19Z"
 }
