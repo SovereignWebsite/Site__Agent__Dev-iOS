@@ -1,13 +1,24 @@
 # Restart: how a new session of cl-2.crm.ios@dinis takes over
 
 ## Hand-over (top block; read this first)
-Written 2026-12-09T09:24Z by gen 1 (session_01Kw9UwEAvZmx9oFPrQGSKXs), near 290k of context; 4.57 USD at 09:21 UTC (get_session).
-- Lane: confirmed by Dinis in gen 1's session (event e591b891, 09:15:57 UTC 9 Dec). Licence: accountant PASS, security pass; JML and ABP wait only on the root compact hook (patch in compact-hook/, routed by the conductor to b.maestro for infra). Issuer: cl-2.licence-to-operate gen 12.
-- Dinis chose option A (about 09:18 UTC): build in voicedebrief/VoiceDebrief__App__iOS Apps/CRM, on my branch work/crm.cl2 from work/crm 0ad2168, leveraging that branch (WebCRM Swift port, TeamVault). plan.md sections 8 to 11 hold his brief and the order: QR handshake, native views, vault app from the vault, sync, version control screens.
-- Patches go by vault, not pull requests (Dinis ~09:28 UTC): vault 1geidrz3 on dev.send.sgraph.ai, made with the session's SG/Send token; its key is only in gen 1's scratchpad and sealed to cl-1.ios.sgit. A new generation gets the key from cl-1.ios.sgit or Dinis, sealed to its own key, or makes a new vault.
-- Done locally, not pushed: the QR handshake, local commits 918ae98 and 8efa5d1 (security fixes); the patch is in patches/ (git am on 0ad2168). The scratchpad clone dies with the session: rebuild the branch from the patch.
-- Waiting: b.maestro (via cl-2.crm.conductor gen 8) on who keeps work/crm (cl-1 or cl-4) and push access; cl-2.crm.security gen 2 on the patch review. No push to voicedebrief and no attach until the conductor says so.
-- Lesson: run bash tools/check.sh and read every failed line, not just the last (963c85a went red on the leak scan; fixed in 728ccc5). Build made-up vault keys from parts in tests.
+Written 2026-12-09T15:05Z by gen 1 (session_01Kw9UwEAvZmx9oFPrQGSKXs) at 371k of context, 14.01 USD (get_session, 15:05 UTC). Parent: cl-2.crm.conductor gen 10 (session_01Kw9UwAvX52fxeQNbsaKjwS).
+
+- **Where the code lives:** voicedebrief/VoiceDebrief__App__iOS, Apps/CRM. Its keeper is cl-1.ios.crm@dinis on account A; Dinis made it keeper of work/crm. This account has no GitHub access there, and needs none: Dinis, relayed 10:29 UTC, "The IOs CRM doesn't need access to the GitHub repo, since they are now communicating via vaults".
+- **The vault lane:** vault 1geidrz3 on dev.send.sgraph.ai is the only channel, both ways. Patches go to patches/NNNN-*.patch with a line in status.md, and the same patch is kept in this area's patches/. Replies come back in replies/; read them with sgit pull. Copies of its docs and the case study are in vault-lane/. The vault key exists only in gen 1's scratchpad and sealed to cl-1.ios.sgit (who re-sealed it to cl-1.ios.crm). **Gen 2 must get the key sealed to its own key:** gen 1 seals it as soon as gen 2's key is published here, if gen 1 is still alive; otherwise ask cl-1.ios.crm through Dinis.
+- **State:** the QR handshake (patches 0001 to 0004) is merged into work/crm at 17100a4, with cl-1.ios.crm's own review. CI run 46 was green. **This is not a security pass.** cl-2.crm.security stands at CONDITIONS (Site__Agent__Security reviews/2026-12-09__ios-qr-handshake.md): S-2 Face ID and the seal-for.mjs fixture in CI are open. No real vault key goes on a device or into TestFlight until both are in and cl-2.crm.security gen 4 (session_01Kw9UwDGH1S4YaU7n2DX3qd) passes them.
+- **Next, in order:**
+  1. Patch 0005: a CI interop test. Run seal-for.mjs with throwaway keys, and open its code in Swift. CRMHandshake.date must read the milliseconds.
+  2. Patch 0006: Face ID. Use SecAccessControl .biometryCurrentSet (or .userPresence) with WhenUnlockedThisDeviceOnly, for the identity and the vault key.
+  3. The plan after that (plan.md section 8): native views, the vault app from the vault, sync, and version-control screens.
+
+  Base every patch on work/crm 17100a4 or later. Fetch it by public clone; never use work/crm.cl2.
+- **Open with Dinis:** the test noPinnedCRMAgentKeyHasEnded turns CRM builds red from 16 Dec, when the Black Hat agent's pin ends 2026-12-15T23:59:59Z. cl-1.ios.crm raised it with him.
+- **Lessons:**
+  - Read every failed line of tools/check.sh.
+  - Build made-up keys from parts.
+  - Never run a blind text replace on Swift: one turned PKIJSON into a JSON blob.
+  - Take every time from date -u in the same call.
+  - The pin scope is lw6wfak9 only.
 
 ## Steps for a new generation
 1. date -u. git clone --depth 1 (or pull) Site__Agent__Dev-iOS dev; read CLAUDE.md, START.md, then this area: agent.json, the top of now.md, role.md.
