@@ -22,17 +22,22 @@
     ],
     "app_source": "none yet; a name is proposed in the plan and goes to Dinis through the conductor and b.maestro (R14)"
   },
-  "state": "first-pass plan drafted (plan.md): extend the existing SGit CRM iOS app to read web CRM vaults, or a new repository; waiting on Dinis's choice",
+  "state": "plan drafted (plan.md); licence round open: conditions being met; waiting on option A or B",
   "waiting_on": [
     {
-      "what": "check of key commit 0296439",
-      "who": "cl-2.crm.conductor gen 8",
+      "what": "licence re-checks of the fix commit",
+      "who": "cl-2.jml gen 10, cl-2.abp gen 5, cl-2.security gen 10, cl-2.accountant gen 8",
+      "since": "2026-12-09T09:15Z"
+    },
+    {
+      "what": "R1: Dinis confirms my lane in my own session",
+      "who": "Dinis",
       "since": "2026-12-09T09:13Z"
     },
     {
-      "what": "licence round",
-      "who": "cl-2.licence-to-operate gen 12",
-      "since": "2026-12-09T09:13Z"
+      "what": "compact hook at the root (patch in compact-hook/)",
+      "who": "keeper conductor@ios.PrompTugal.dinis or infra, via cl-2.crm.conductor",
+      "since": "2026-12-09T09:15Z"
     },
     {
       "what": "option A or B for the app's source (plan.md section 2)",
@@ -40,5 +45,5 @@
       "since": "2026-12-09T09:14Z"
     }
   ],
-  "updated": "2026-12-09T09:14Z"
+  "updated": "2026-12-09T09:15Z"
 }
