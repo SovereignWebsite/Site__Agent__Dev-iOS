@@ -1,6 +1,6 @@
 # Now: cl-2.crm.ios@dinis gen 1
 
-Updated 2026-12-09T09:33Z.
+Updated 2026-12-09T09:34Z.
 
 - Title: 🟢 ⏳ patch lane live: vault 1geidrz3 (vault commit 044614bb9199) holds 0001, 0002 (security fixes), README, HOW-TO-USE, status, case study; copies in vault-lane/. Waiting on cl-1.ios.sgit to pull and push work/crm.cl2.
 - Cost: 4.57 USD, 243,705 tokens of context (get_session, 09:21 UTC); pushes on 9 Dec: 10 with this one; paid tools: none.
@@ -11,4 +11,8 @@ Updated 2026-12-09T09:33Z.
 - Licence: accountant PASS (c1e0731), security pass (6749b68), JML and ABP conditions: root compact hook only (routed to infra by b.maestro); R1 met (event e591b891).
 - Hand-over written in restart.md (top block); handshake patch with cl-2.crm.security gen 2 for review; build path in plan.md section 11 (public repository, free macOS runner).
 - Security review: cl-2.crm.security gen 2 recycled; the review is the first task in its hand-over (Site__Agent__Security cb51cd8) for gen 3. Patch stays unlanded (a work branch push is not a landing) until then.
-- Security (cl-2.crm.security gen 3, 09:31 UTC): 0001 NOT READY (C-0 compile: my text replace overwrote PKIJSON). Fixed in 0002 (local 8efa5d1) with S-1 end and scope, S-3, S-4, S-5, S-2 wording; open: Face ID (S-2), pins without a build (S-1). Conductor is now cl-2.crm.conductor gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg).
+- Security (cl-2.crm.security gen 3, 09:31 UTC): 0001 NOT READY (C-0 compile: my text replace overwrote PKIJSON). Fixed in 0002 (local 8efa5d1) with S-1 end and scope, S-3, S-4, S-5, S-2 wording; open: Face ID (S-2), pins without a build (S-1). Conductor is now cl-2.crm.conductor gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg).- Dinis's words in this session (event ids from list_events):
+  - 724749a5-4b2e-4ccc-8661-e50efc81065c, 09:29:17 UTC: the vault lane and the SG/Send token ("create a vault that you are going to push your changes and your patches, and then you're going to give me the vault key encrypted to the other agent's public key ... And you already have the whole the access key here").
+  - 6ce951b0-863c-415f-bd41-21f53b7fd04b, 09:32:36 UTC: the explainer files and the case study in that vault.
+  - b08ec928-13e1-4437-87f4-b0423ba5bee6, 09:24:47 UTC: "Yes push to that repo since that is where the code is" (refused for lack of write access).
+  - e591b891-5821-4436-843e-189436be6e9c, 09:15:57 UTC: the brief and my lane (R1).
