@@ -1,0 +1,166 @@
+From 8efa5d17ba691d06c9adc53d50d032f16f879865 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 09:32:24 +0000
+Subject: [PATCH] SGit CRM handshake: security review fixes (C-0 compile, S-1
+ pin end and scope, S-3 no-end refused, S-4 token and replace, S-5 computed
+ fingerprints, S-2 wording), tests
+
+From cl-2.crm.security gen 3's review of 2026-12-09. Face ID access control (S-2 proper) and pins without a build
+(S-1 second half) are still open. Not compiled here; CI is the compiler.
+
+Agent: cl-2.crm.ios@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwEAvZmx9oFPrQGSKXs
+Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ Apps/CRM/Sources/WebCRM/CRMHandshake.swift    | 44 ++++++++++++++-----
+ .../CRM/Sources/WebCRM/CRMHandshakeView.swift |  2 +-
+ Apps/CRM/Tests/CRMHandshakeTests.swift        | 29 ++++++++++++
+ 3 files changed, 64 insertions(+), 11 deletions(-)
+
+diff --git a/Apps/CRM/Sources/WebCRM/CRMHandshake.swift b/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
+index 5f7bc6e..2a2bfc3 100644
+--- a/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
++++ b/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
+@@ -1,3 +1,4 @@
++import CryptoKit
+ import Foundation
+ import SGitPeople
+ 
+@@ -55,14 +56,15 @@ struct CRMHandshake {
+     }
+ 
+     enum Failure: Error, Equatable, LocalizedError {
+-        case notSealed, notFromTheTeam, expired, noVaultKey
++        case notSealed, notFromTheTeam, expired, noVaultKey, anotherVaultIsOpen(String)
+ 
+         var errorDescription: String? {
+             switch self {
+             case .notSealed: "This is not a sealed CRM code for this device."
+             case .notFromTheTeam: "It was not signed by one of the CRM's agents, so it was not opened."
+-            case .expired: "This code has expired: ask the agent for a new one."
++            case .expired: "This code has expired, or carries no end date: ask the agent for a new one."
+             case .noVaultKey: "It opened, but holds no vault key."
++            case .anotherVaultIsOpen(let id): "Vault \(id) is open here: close it first, or confirm you want to replace it."
+             }
+         }
+     }
+@@ -73,7 +75,9 @@ struct CRMHandshake {
+         let opened: OpenedMessage
+         do { opened = try PeopleMessage.open(envelope: envelope, me: me, contacts: team, now: now) } catch { throw Failure.notSealed }
+         guard opened.trust == .contact, let from = opened.signer else { throw Failure.notFromTheTeam }
+-        guard !opened.expired else { throw Failure.expired }
++        guard !opened.expired, let expires = opened.message.expires.flatMap(ContactCard.date),
++              let sent = ContactCard.date(opened.message.sentAt),
++              expires.timeIntervalSince(sent) <= 7 * 86_400 + 600 else { throw Failure.expired }
+         guard let key = vaultKey(in: opened.message.text) else { throw Failure.noVaultKey }
+         let token = opened.message.grant.map(\.token).flatMap { $0.isEmpty ? nil : $0 }
+         return Received(vaultKey: key, token: token, from: from, text: opened.message.text)
+@@ -95,27 +99,47 @@ struct CRMHandshake {
+ /// (dev d6e0660): public halves only, each checked against its signing fingerprint. A key is added here by a reviewed
+ /// commit, never at run time.
+ enum CRMTeamKeys {
+-    static let pinned: [(agent: String, signingFingerprint: String, json: String)] = [
++    /// Each pin ends (security S-1): a session key stops at its agent's next recycle; not_after matches the website's
++    /// trusted-list entry. Changing pins without a build is a question for the CRM's keeper.
++    static let pinned: [(agent: String, signingFingerprint: String, notAfter: Date, vaults: Set<String>?, json: String)] = [
+         // crm/team/keys/cl-2-crm-blackhat-eu-sovereignwebsite.json: the Black Hat cell's CRM agent.
+-        ("cl-2.crm.blackhat-eu@dinis", "sha256:c312eee882a608ff",
++        ("cl-2.crm.blackhat-eu@dinis", "sha256:c312eee882a608ff", ISO8601DateFormatter().date(from: "2026-12-15T23:59:59Z")!, nil,
+          #"{"v":1,"encrypt":"-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAyigIFgcJn2auu0Z1GHzL\nMnSKTAI2/55SmNjiERAvXyucJyT6wvjaLTFILLJaW5EEpXE+h+4D9XUMNEOfluxq\n0P0j6j4FXvnRJDEnIiQggTwZfLSp6QzZI5wp4SxGRzwQSCUDVgi92woGPHQPJ89X\nHZm2FdZz+0KoW5xZhHWmD8jjw2JXizzO0XnK0/E/8kwrlW86wj6miOirXevMdDE3\nWokymqH5mMpmDujhVWnHzfNoe50/jYtdhnc312bn9MGG6ZysvyhhsNDyxsoeeHrs\nvECrCCM6oCEkJHCAS7ZsFFK3eTNFjWvCzGgs37OlGP1w0cUjnsrnLciE+tWPRvWj\nuYAXdFWHhLoZWbxutNBhuh7Sc9TSHAE3C0mGnsULU5HrKQgpXqfhEvlLrMkd5TKt\nTeL7/uD6kDuNKSgDLfkTHijru64PNjml0C12Vqfc2a5fQ8I6DQPsjAzhRPj37e3i\nS9k3KQkfJX1h7hKEP+0V+9QxmcBp+d9BVCnDjz4jTe4IrzpRFqJugFDX41rRNRxN\nsNE/2cuMZI8dpbcgAJ1qKGfj5qET4mJZK8WnhCuKNeLbbyI7vmeWZViThnl/7AmB\n0JPUIpUGoHgoOdsJ5ahhPwthcPo1ySr8WngMmu3bacexhrpzxggfqsQGV1yEu3mf\nHYC9Zk0qU9D3lGdgFllsF/cCAwEAAQ==\n-----END PUBLIC KEY-----\n","sign":"-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErKKTEY3/CrInLksEIogigvwXZn/B\nKguV57vzfcReqP5slQTXJd7ZkGZUBHJWzchVs7p/qK+XAiCxUZbEmRD4aA==\n-----END PUBLIC KEY-----\n","label":"cl-2-crm-blackhat-eu-sovereignwebsite","fingerprint":"sha256:56f266b9349afdbe","signing_fingerprint":"sha256:c312eee882a608ff"}"#),
+     ]
+ 
+-    static func bundles() -> [PKIBundle] {
++    static func bundles(now: Date = Date()) -> [PKIBundle] {
+         pinned.compactMap { pin in
+-            guard let value = try? PKI{"v":1,"encrypt":"-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAyigIFgcJn2auu0Z1GHzL\nMnSKTAI2/55SmNjiERAvXyucJyT6wvjaLTFILLJaW5EEpXE+h+4D9XUMNEOfluxq\n0P0j6j4FXvnRJDEnIiQggTwZfLSp6QzZI5wp4SxGRzwQSCUDVgi92woGPHQPJ89X\nHZm2FdZz+0KoW5xZhHWmD8jjw2JXizzO0XnK0/E/8kwrlW86wj6miOirXevMdDE3\nWokymqH5mMpmDujhVWnHzfNoe50/jYtdhnc312bn9MGG6ZysvyhhsNDyxsoeeHrs\nvECrCCM6oCEkJHCAS7ZsFFK3eTNFjWvCzGgs37OlGP1w0cUjnsrnLciE+tWPRvWj\nuYAXdFWHhLoZWbxutNBhuh7Sc9TSHAE3C0mGnsULU5HrKQgpXqfhEvlLrMkd5TKt\nTeL7/uD6kDuNKSgDLfkTHijru64PNjml0C12Vqfc2a5fQ8I6DQPsjAzhRPj37e3i\nS9k3KQkfJX1h7hKEP+0V+9QxmcBp+d9BVCnDjz4jTe4IrzpRFqJugFDX41rRNRxN\nsNE/2cuMZI8dpbcgAJ1qKGfj5qET4mJZK8WnhCuKNeLbbyI7vmeWZViThnl/7AmB\n0JPUIpUGoHgoOdsJ5ahhPwthcPo1ySr8WngMmu3bacexhrpzxggfqsQGV1yEu3mf\nHYC9Zk0qU9D3lGdgFllsF/cCAwEAAQ==\n-----END PUBLIC KEY-----\n","sign":"-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErKKTEY3/CrInLksEIogigvwXZn/B\nKguV57vzfcReqP5slQTXJd7ZkGZUBHJWzchVs7p/qK+XAiCxUZbEmRD4aA==\n-----END PUBLIC KEY-----\n","label":"cl-2-crm-blackhat-eu-sovereignwebsite","fingerprint":"sha256:56f266b9349afdbe","signing_fingerprint":"sha256:c312eee882a608ff"}(parsing: Data(pin.json.utf8)), let bundle = try? PKIBundle(json: value),
+-                  bundle.signingFingerprint == pin.signingFingerprint else { return nil }
++            guard now <= pin.notAfter, let value = try? PKIJSON(parsing: Data(pin.json.utf8)), let bundle = try? PKIBundle(json: value),
++                  fingerprint(pem: bundle.sign) == pin.signingFingerprint, bundle.signingFingerprint == pin.signingFingerprint,
++                  fingerprint(pem: bundle.encrypt) == bundle.fingerprint else { return nil }
+             return bundle
+         }
+     }
++
++    /// The vault ids a pinned key may hand over; nil means any (none so far).
++    static func allows(_ signingFingerprint: String, vaultID: String) -> Bool {
++        guard let pin = pinned.first(where: { $0.signingFingerprint == signingFingerprint }) else { return false }
++        return pin.vaults.map { $0.contains(vaultID) } ?? true
++    }
++
++    /// pki.sgit.ai's fingerprint, computed here rather than read from the bundle (security S-5): "sha256:" and the first
++    /// 16 hex of SHA-256 over the DER SubjectPublicKeyInfo inside the PEM.
++    static func fingerprint(pem: String) -> String? {
++        let body = pem.split(whereSeparator: \.isNewline).filter { !$0.hasPrefix("-----") }.joined()
++        guard let der = Data(base64Encoded: body) else { return nil }
++        return "sha256:" + SHA256.hash(data: der).prefix(8).map { String(format: "%02x", $0) }.joined()
++    }
+ }
+ 
+ extension TeamVault {
+     /// Opens the vault a sealed QR hands over, keeps its key (and token) in the Keychain, as `open(keyText:)` does.
+-    func open(sealed text: String, me: PKIIdentity, team: [PKIBundle] = CRMTeamKeys.bundles()) async throws -> CRMHandshake.Received {
++    func open(sealed text: String, me: PKIIdentity, team: [PKIBundle] = CRMTeamKeys.bundles(), replacing: Bool = false) async throws -> CRMHandshake.Received {
+         let received = try CRMHandshake.open(text, me: me, team: team)
++        let vaultID = String(received.vaultKey.split(separator: ":").last ?? "")
++        guard CRMTeamKeys.allows(received.from, vaultID: vaultID) else { throw CRMHandshake.Failure.notFromTheTeam }
++        if !replacing, let current = self.vaultID, current != vaultID { throw CRMHandshake.Failure.anotherVaultIsOpen(current) }
+         try await open(keyText: received.vaultKey)
+-        if let token = received.token { setToken(token) }
++        setToken(received.token ?? "")
+         return received
+     }
+ }
+diff --git a/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
+index 10a7193..31e3708 100644
+--- a/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
++++ b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
+@@ -34,7 +34,7 @@ struct CRMHandshakeView: View {
+             } header: {
+                 Text("1. Your device's key")
+             } footer: {
+-                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves never leave this device's Keychain.")
++                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves are kept in this device's Keychain (this device only, in no backup); Face ID protection is still to come.")
+             }
+             Section {
+                 if QRScanner.canScan {
+diff --git a/Apps/CRM/Tests/CRMHandshakeTests.swift b/Apps/CRM/Tests/CRMHandshakeTests.swift
+index 0f25f1b..1a28862 100644
+--- a/Apps/CRM/Tests/CRMHandshakeTests.swift
++++ b/Apps/CRM/Tests/CRMHandshakeTests.swift
+@@ -68,4 +68,33 @@ struct CRMHandshakeTests {
+         let again = try handshake.identity(label: "another label")
+         #expect(first.bundle.signingFingerprint == again.bundle.signingFingerprint)
+     }
++
++    @Test func aSealedKeyWithoutAnEndIsRefused() throws {
++        let me = try PKI.generate(label: "Example iPhone (made up)")
++        let agent = try PKI.generate(label: "example-crm-agent (made up)")
++        let message = PeopleMessage(kind: .text, from: agent.bundle.signingFingerprint, to: me.bundle.signingFingerprint,
++                                    text: Self.sealForText(Self.madeUpKey))
++        let code = try message.sealedText(to: me.bundle, from: agent)
++        #expect(throws: CRMHandshake.Failure.expired) { try CRMHandshake.open(code, me: me, team: [agent.bundle]) }
++    }
++
++    @Test func aSealedKeyForAnotherDeviceIsRefused() throws {
++        let me = try PKI.generate(label: "Example iPhone (made up)")
++        let other = try PKI.generate(label: "Another iPhone (made up)")
++        let agent = try PKI.generate(label: "example-crm-agent (made up)")
++        let message = PeopleMessage(kind: .text, from: agent.bundle.signingFingerprint, to: other.bundle.signingFingerprint,
++                                    text: Self.sealForText(Self.madeUpKey), expires: Date().addingTimeInterval(86_400))
++        let code = try message.sealedText(to: other.bundle, from: agent)
++        #expect(throws: CRMHandshake.Failure.notSealed) { try CRMHandshake.open(code, me: me, team: [agent.bundle]) }
++    }
++
++    @Test func pinsAreCheckedByComputedFingerprintAndEnd() throws {
++        let bundle = try #require(CRMTeamKeys.bundles().first)
++        #expect(CRMTeamKeys.fingerprint(pem: bundle.sign) == bundle.signingFingerprint)
++        #expect(CRMTeamKeys.fingerprint(pem: bundle.encrypt) == bundle.fingerprint)
++        let later = try #require(ISO8601DateFormatter().date(from: "2027-01-01T00:00:00Z"))
++        #expect(CRMTeamKeys.bundles(now: later).isEmpty)
++        let stranger = try PKI.generate(label: "stranger (made up)")
++        #expect(CRMTeamKeys.fingerprint(pem: stranger.bundle.sign) != bundle.signingFingerprint)
++    }
+ }
+-- 
+2.43.0
+

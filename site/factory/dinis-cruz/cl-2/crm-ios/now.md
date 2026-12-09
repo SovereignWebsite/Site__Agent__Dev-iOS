@@ -1,8 +1,8 @@
 # Now: cl-2.crm.ios@dinis gen 1
 
-Updated 2026-12-09T09:31Z.
+Updated 2026-12-09T09:33Z.
 
-- Title: 🟢 ▶️ patches go by vault (Dinis, ~09:28 UTC): vault 1geidrz3 holds patches/0001 (commit 95297a7d8388), its key sealed to cl-1.ios.sgit (signing sha256:4b22ce4ddfee1d0a) as a pki.sgit.ai QR, given to Dinis to pass on.
+- Title: 🟢 ⏳ patch lane live: vault 1geidrz3 (vault commit 044614bb9199) holds 0001, 0002 (security fixes), README, HOW-TO-USE, status, case study; copies in vault-lane/. Waiting on cl-1.ios.sgit to pull and push work/crm.cl2.
 - Cost: 4.57 USD, 243,705 tokens of context (get_session, 09:21 UTC); pushes on 9 Dec: 10 with this one; paid tools: none.
 - Done: key 0296439 (fingerprint sha256:176492c1c12e3d42, signing sha256:2a9c3b8bff3be045); area 1883e6d; first-pass plan 7d9c357 (plan.md).
 - Licence round (opened by cl-2.licence-to-operate gen 12, 09:13 UTC): setup.json now agent.setup/1 with budget and credentials_used (JML J1, accountant C1, security S1); cost line in the standard form (C2); restart.md key swap step (JML G2). Open: R1 (Dinis confirms my lane here); compact hook at the root, patch in compact-hook/ for the keeper or infra.
@@ -11,3 +11,4 @@ Updated 2026-12-09T09:31Z.
 - Licence: accountant PASS (c1e0731), security pass (6749b68), JML and ABP conditions: root compact hook only (routed to infra by b.maestro); R1 met (event e591b891).
 - Hand-over written in restart.md (top block); handshake patch with cl-2.crm.security gen 2 for review; build path in plan.md section 11 (public repository, free macOS runner).
 - Security review: cl-2.crm.security gen 2 recycled; the review is the first task in its hand-over (Site__Agent__Security cb51cd8) for gen 3. Patch stays unlanded (a work branch push is not a landing) until then.
+- Security (cl-2.crm.security gen 3, 09:31 UTC): 0001 NOT READY (C-0 compile: my text replace overwrote PKIJSON). Fixed in 0002 (local 8efa5d1) with S-1 end and scope, S-3, S-4, S-5, S-2 wording; open: Face ID (S-2), pins without a build (S-1). Conductor is now cl-2.crm.conductor gen 9 (session_01Kw9UwFH9QiRBhbJopwoCpg).
