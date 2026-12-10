@@ -11,3 +11,4 @@ Updated 2026-12-10T15:10Z.
   3. Native views, vault app, sync and version-control screens not started; the CRM pages per day and per person through R39 are the new aim.
   Also: the request to close the external TestFlight group (vault 1geidrz3, after build 50, v0.1.158) was not answered. Vault 1geidrz3 is not mine unless Dinis says so.
 - Next: ask Dinis which build is current (agreed with cl-1.ios.crm through him). No build work until he answers.
+- Team (from cl-8.crm.conductor gen 7, 15:08 UTC): blackhat-eu session_015gaHdd7nhGWd2Ub11t4N54; ux session_015gaHdcP8dzbvnoFoNFM8EE; llm-dev session_015gaHdaycG3HMGKV9kkMpvM; security session_015gaHdeC6RnLKSKJmd7a61L; qa session_015gaHdc2J1nZnbk9zBLXrzi; keeper (Site__Tool__CRM) session_015gaHdbu7APNtd5gNLgg298; conductor session_015gaHdb8HeiLXaxEQJSV8Q5.
