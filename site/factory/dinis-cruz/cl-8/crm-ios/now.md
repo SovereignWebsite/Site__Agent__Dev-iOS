@@ -1,9 +1,11 @@
 # Now: cl-8.crm.ios@dinis gen 1
 
-Updated 2026-12-10T15:10Z.
+Updated 2026-12-10T15:14Z.
+
+- **Deadline:** the Black Hat agent's pin ends 2026-12-15T23:59:59Z; the test noPinnedCRMAgentKeyHasEnded then turns every CRM build red from 16 Dec. Raised with Dinis with the build question.
 
 - Title: 🟢 then 🟡 🙋 waiting on Dinis: which build is current.
-- Cost: unknown (get_session shows no cost figure and reads 0 tokens of context at 15:09 UTC; asked my conductor for a read). Quote for set-up and first pages: 10 to 20 USD, from account B's figures for the same role; not a firm quote. Paid tools: none.
+- Cost: unknown (get_session shows no cost figure and reads 0 tokens of context at 15:09 UTC; my conductor's get_session also reads 0, so unknown for now). Quote for set-up and first pages: 10 to 20 USD, from account B's figures for the same role; not a firm quote. Paid tools: none.
 - Done: start prompt Site__Agent__Conductor 79e6524 checked (SSHSIG good against site/keys/cl-8.conductor.crm-7.json); key 08410eb (fingerprint sha256:695486d6b61afe75, signing sha256:4b69c827d784aa3b); area and index entry.
 - Open, taken from cl-2.crm.ios gen 1 (e5c5646):
   1. Security CONDITIONS on the QR handshake (merged in work/crm 17100a4): S-2 Face ID and the seal-for.mjs fixture in CI; no real vault key on a device or in TestFlight until both pass.
