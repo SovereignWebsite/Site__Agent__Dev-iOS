@@ -1,8 +1,8 @@
 # Now: cl-2.crm.ios@dinis gen 1
 
-Updated 2026-12-09T15:11Z.
+Updated 2026-12-10T14:50Z.
 
-- Title: 🟢 ⏳ patch lane live: vault 1geidrz3 (vault commit 044614bb9199) holds 0001, 0002 (security fixes), README, HOW-TO-USE, status, case study; copies in vault-lane/. Waiting on cl-1.ios.sgit to pull and push work/crm.cl2.
+- Title: ⏸️ wrapped up: work moves to cl-8 (Dinis, relayed 14:49 UTC 10 Dec); see restart.md Wrap-up.
 - Cost: 4.57 USD, 243,705 tokens of context (get_session, 09:21 UTC); pushes on 9 Dec: 10 with this one; paid tools: none.
 - Done: key 0296439 (fingerprint sha256:176492c1c12e3d42, signing sha256:2a9c3b8bff3be045); area 1883e6d; first-pass plan 7d9c357 (plan.md).
 - Licence round (opened by cl-2.licence-to-operate gen 12, 09:13 UTC): setup.json now agent.setup/1 with budget and credentials_used (JML J1, accountant C1, security S1); cost line in the standard form (C2); restart.md key swap step (JML G2). Open: R1 (Dinis confirms my lane here); compact hook at the root, patch in compact-hook/ for the keeper or infra.

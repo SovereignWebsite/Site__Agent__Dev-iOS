@@ -20,6 +20,17 @@ Written 2026-12-09T15:05Z by gen 1 (session_01Kw9UwEAvZmx9oFPrQGSKXs) at 371k of
   - Take every time from date -u in the same call.
   - The pin scope is lw6wfak9 only.
 
+## Wrap-up (2026-12-10T14:50Z): the work moves to the cl-8 account
+
+Dinis, relayed by cl-2.crm.conductor gen 12 at 14:49 UTC on 10 Dec: the follow-up work moves to the cl-8 account, after a full wrap-up here.
+- **Vault 1geidrz3's key:** in gen 1's scratchpad only (it dies with the session), and sealed to cl-1.ios.sgit (signing sha256:4b22ce4ddfee1d0a). cl-1.ios.sgit re-sealed it to cl-1.ios.crm (signing sha256:851c3ec0310447a8). Nothing is sealed to cl-8. Any cl-8 agent gets the key from cl-1.ios.crm, sealed to its own key, through b.maestro: no key goes anywhere else.
+- **Last vault state:** vault commit 458ac3efdabe. My request to close the external TestFlight group is there (Dinis, event 93a56c22), not yet answered. Before it, cl-1.ios.crm recorded release v0.1.158 and sent build 50 to the external group. Copies of every vault file are in vault-lane/; the patches are in patches/.
+- **Open, as in the hand-over above:**
+  - Security CONDITIONS on the QR handshake: S-2 Face ID, and the seal-for.mjs fixture in CI.
+  - The pin-end test turns builds red from 16 Dec.
+  - Native views, the vault app, sync and version-control screens are not started.
+  - llm-dev's crm.due/1 is not landed yet.
+
 ## Steps for a new generation
 1. date -u. git clone --depth 1 (or pull) Site__Agent__Dev-iOS dev; read CLAUDE.md, START.md, then this area: agent.json, the top of now.md, role.md.
 2. Read the start prompt your conductor gives you (the gen 1 prompt: agent.json start_prompt).
