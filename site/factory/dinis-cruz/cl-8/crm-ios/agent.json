@@ -27,10 +27,15 @@
    "what": "which build of the CRM app is current, agreed with cl-1.ios.crm through Dinis",
    "who": "Dinis Cruz, in this session",
    "since": "2026-12-10T15:09Z"
+  },
+  {
+   "what": "one-sentence lane confirmation (licence round)",
+   "who": "Dinis Cruz, in this session",
+   "since": "2026-12-10T19:06Z"
   }
  ],
- "updated": "2026-12-10T19:04Z",
- "three_repositories": {
+ "updated": "2026-12-10T19:06Z",
+ "repositories_by_kind": {
   "basis": "Dinis's rule, every agent works in three repositories: \"The agent repo, the cell repo, and the project/delivery repo\" (10 Dec 2026 15:29:52Z, in cl-8.jml gen 4's session; not read first hand); assignment Site__Agent__Conductor 0b603e3 site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
   "agent_type": {
    "repo": "SovereignWebsite/Site__Agent__Dev-iOS",

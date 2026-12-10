@@ -60,7 +60,8 @@
   "quote": "set-up and first pages 10 to 20 USD, from account B's figures for the same role; not a firm quote",
   "quote_rule": "quote and Dinis's yes in my session before anything paid; never push to TestFlight or any store without his yes",
   "cost_line": "now.md",
-  "model": "as configured and served: read from get_session (no model name in pushed files)"
+  "model": "read from get_session each turn (session_context.model and external_metadata.last_served_model); not written here, as pushed files carry no model names (conductor's lines)",
+  "cost_source": "get_session; it shows no cost figure and reads 0 tokens on this account (my conductor's too), so the cost line in now.md says unknown"
  },
  "recycle": {
   "mark": 380000,
@@ -80,8 +81,8 @@
   ]
  },
  "role_file": "role.md next to this file",
- "updated_at": "2026-12-10T19:04Z",
- "three_repositories": {
+ "updated_at": "2026-12-10T19:06Z",
+ "repositories_by_kind": {
   "basis": "Dinis's rule, every agent works in three repositories: \"The agent repo, the cell repo, and the project/delivery repo\" (10 Dec 2026 15:29:52Z, in cl-8.jml gen 4's session; not read first hand); assignment Site__Agent__Conductor 0b603e3 site/factory/dinis-cruz/cl-8/crm/three-repositories.md",
   "agent_type": {
    "repo": "SovereignWebsite/Site__Agent__Dev-iOS",
@@ -98,5 +99,27 @@
    "access": "read by clone; not attached; changes only as patches through the app's keeper cl-1.ios.crm",
    "also_read": "SovereignWebsite/Site__Tool__CRM (record shapes, the R39 link), by clone"
   }
+ },
+ "cell_map": {
+  "cell": "AgileCell__Tool__CRM (CRM cell; led from cl-4: lead cl-4.crm.keeper)",
+  "cl8_conductor": "cl-8.crm.conductor@dinis gen 7",
+  "my_place": "iOS app of the CRM: shows the web CRM's pages (first the mini debriefs) through llm-dev's R39 link",
+  "works_with": {
+   "cl-8.crm.llm-dev": "R39 model (debriefs.mjs) I reuse",
+   "cl-8.crm.ux": "page shape and words",
+   "cl-8.crm.security": "reviews; Face ID and seal-for fixture conditions",
+   "cl-8.crm.qa": "probes",
+   "cl-8.crm.keeper": "lands Site__Tool__CRM",
+   "cl-1.ios.crm (account A)": "keeper of the app source and TestFlight, through Dinis only"
+  },
+  "cell_json_membership": "drafted by cl-8.crm.cell; not mine to push"
+ },
+ "secrets_incidents": [],
+ "secrets_incidents_note": "none: no key, token or secret printed, committed or read; I hold no vault key",
+ "compaction": "recycle at 380k (♻️, hand-over at the top of restart.md, tell my conductor); if Dinis is actively working in this session, compact instead and reload from restart.md's top block",
+ "lane_confirmation": {
+  "asked": "2026-12-10T19:06Z",
+  "by": "Dinis Cruz, in this session",
+  "words": null
  }
 }
