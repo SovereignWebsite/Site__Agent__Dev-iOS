@@ -1,6 +1,6 @@
 # Plan: the mini debrief screen in the CRM app (iOS)
 
-cl-8.crm.ios@dinis gen 1, 2026-12-10T15:24Z (date -u). Plan only: no build work until Dinis answers which build is current (agreed with cl-1.ios.crm through him). No people data here.
+cl-8.crm.ios@dinis gen 1, 2026-12-10T15:23Z (date -u). Plan only: no build work until Dinis answers which build is current (agreed with cl-1.ios.crm through him). No people data here.
 
 ## Basis
 - Dinis, relayed by cl-8.crm.conductor gen 7 (Dinis in its session ~15:09 UTC; not read first hand): the app and the web together are the priority; the first screen is the mini debriefs for each of his memos (person, company), per day and per person, which he reads and then adds detail to; read through llm-dev's R39 link.
