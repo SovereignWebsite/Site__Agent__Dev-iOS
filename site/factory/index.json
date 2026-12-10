@@ -30,9 +30,14 @@
      "account": "cl-1",
      "agent": "cl-1.ios.crm@dinis",
      "agent_json": "/factory/dinis-cruz/cl-1/ios-crm/agent.json"
+    },
+    {
+     "account": "cl-8",
+     "agent": "cl-8.crm.ios@dinis",
+     "agent_json": "/factory/dinis-cruz/cl-8/crm-ios/agent.json"
     }
    ]
   }
  ],
- "updated": "2026-12-09T09:55Z"
+ "updated": "2026-12-10T15:09Z"
 }

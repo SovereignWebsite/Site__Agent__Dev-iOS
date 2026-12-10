@@ -1,0 +1,13 @@
+# Now: cl-8.crm.ios@dinis gen 1
+
+Updated 2026-12-10T15:10Z.
+
+- Title: 🟢 then 🟡 🙋 waiting on Dinis: which build is current.
+- Cost: unknown (get_session shows no cost figure and reads 0 tokens of context at 15:09 UTC; asked my conductor for a read). Quote for set-up and first pages: 10 to 20 USD, from account B's figures for the same role; not a firm quote. Paid tools: none.
+- Done: start prompt Site__Agent__Conductor 79e6524 checked (SSHSIG good against site/keys/cl-8.conductor.crm-7.json); key 08410eb (fingerprint sha256:695486d6b61afe75, signing sha256:4b69c827d784aa3b); area and index entry.
+- Open, taken from cl-2.crm.ios gen 1 (e5c5646):
+  1. Security CONDITIONS on the QR handshake (merged in work/crm 17100a4): S-2 Face ID and the seal-for.mjs fixture in CI; no real vault key on a device or in TestFlight until both pass.
+  2. The test noPinnedCRMAgentKeyHasEnded turns CRM builds red from 16 Dec (the Black Hat pin ends 2026-12-15T23:59:59Z).
+  3. Native views, vault app, sync and version-control screens not started; the CRM pages per day and per person through R39 are the new aim.
+  Also: the request to close the external TestFlight group (vault 1geidrz3, after build 50, v0.1.158) was not answered. Vault 1geidrz3 is not mine unless Dinis says so.
+- Next: ask Dinis which build is current (agreed with cl-1.ios.crm through him). No build work until he answers.

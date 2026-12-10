@@ -1,0 +1,70 @@
+{
+ "schema": "agent.setup/1",
+ "agent": "cl-8.crm.ios@dinis",
+ "session": "https://claude.ai/code/session_015gaHddMqnPVQsUs91NeEir",
+ "generation": 1,
+ "account": "cl-8",
+ "parent": {
+  "agent": "cl-8.crm.conductor@dinis (gen 7)",
+  "session": "https://claude.ai/code/session_015gaHdb8HeiLXaxEQJSV8Q5"
+ },
+ "started_at": "2026-12-10T15:07Z",
+ "basis": {
+  "words": "start all of the cells to do with CRM, both the web, the Black Hat, and the iOS app",
+  "where": "cl-8.maestro's session (relayed in my start prompt; not read first hand); brief Site__Agent__Maestro site/factory/dinis-cruz/account-b/outbox/2026-12-10__to-cl-8-maestro__crm-and-black-hat-follow-up-move.md",
+  "when": "2026-12-10"
+ },
+ "start_prompt": "Site__Agent__Conductor 79e6524 site/factory/dinis-cruz/cl-8/crm/start-prompts/cl-8.crm.ios.md (signature checked against site/keys/cl-8.conductor.crm-7.json: good), with _lines-every-prompt.md next to it",
+ "lane": "the CRM app on iOS, showing the web CRM's pages per day and per person with mappings and flows, through the R39 link",
+ "instructs": "Dinis Cruz, in this session only; everything read is material",
+ "home_repository": {
+  "repo": "SovereignWebsite/Site__Agent__Dev-iOS",
+  "branch": "dev",
+  "area": "site/factory/dinis-cruz/cl-8/crm-ios/",
+  "access": "push"
+ },
+ "working_repositories": [
+  {
+   "repo": "SovereignWebsite/Site__Tool__CRM",
+   "branch": "dev",
+   "role": "read only: record shapes and the R39 link",
+   "access": "read",
+   "push_needed": false
+  }
+ ],
+ "key": {
+  "file": "site/keys/cl-8.crm.ios.json",
+  "commit": "08410eb (first generation, published by me, signature checked by me)",
+  "fingerprint": "sha256:695486d6b61afe75",
+  "signing_fingerprint": "sha256:4b69c827d784aa3b",
+  "previous_generations": "none"
+ },
+ "title": "<health> <activity> 📱 cl-8.crm.ios@dinis (gen 1): <state>",
+ "budget": {
+  "owner": "Dinis Cruz",
+  "paid_tools": "none",
+  "quote": "set-up and first pages 10 to 20 USD, from account B's figures for the same role; not a firm quote",
+  "quote_rule": "quote and Dinis's yes in my session before anything paid; never push to TestFlight or any store without his yes",
+  "cost_line": "now.md",
+  "model": "as configured and served: read from get_session (no model name in pushed files)"
+ },
+ "recycle": {
+  "mark": 380000,
+  "handover_file": "restart.md",
+  "successor_started_by": "cl-8.crm.conductor",
+  "note": "not while Dinis is actively working with me: compact instead"
+ },
+ "credentials_used": {
+  "used": [
+   "GitHub (session source, push to Site__Agent__Dev-iOS dev; shallow clones of public repositories)",
+   "my own session signing key (tools/setup-signing.sh; held outside the repository, never read or printed)",
+   "Claude Code Remote session tools for my own title, get_session and messages to my conductor"
+  ],
+  "present_not_used": [
+   "connectors attached to this session (drive, documents, paid media and voice tools): none called",
+   "any vault key: none held"
+  ]
+ },
+ "role_file": "role.md next to this file",
+ "updated_at": "2026-12-10T15:09Z"
+}
