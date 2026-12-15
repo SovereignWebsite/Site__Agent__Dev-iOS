@@ -2,7 +2,7 @@
 
 Updated 2026-12-15T14:36Z.
 
-- Title: 🟢 ⏸️ 📱 cl-2.crm.ios@dinis (gen 2): 0006 and 0007 with crm.security gen 5.
+- Title: 🟢 ⏸️ 📱 cl-2.crm.ios@dinis (gen 2): security PASS; with cl-1.ios.crm for CI.
 - Cost: not yet read (get_session at 14:30 UTC read 0 tokens, which is not a figure); paid tools: none.
 - Started 14:30 UTC by cl-2.crm.conductor gen 12 (start prompt Site__Agent__Conductor 420db18), at gen 1's hand-over 2 (1814fdc).
 - 14:34 UTC: key swap 1565452, signed by gen 1, checked by clone: good signature from gen 1's key, site/keys/cl-2.crm.ios.json byte for byte as I sent it. Fingerprint sha256:e9c84f6a4be584d9, signing sha256:f71383f4f4aef3a8. Vault 1geidrz3's key, sealed to me (sealed/vault-1geidrz3-key-for-gen2.enc, signed by gen 1's sha256:2a9c3b8bff3be045), opened outside the repository; never printed.
@@ -11,6 +11,9 @@ Updated 2026-12-15T14:36Z.
   - The Mac: the test opens the code as scanned and as pasted (the Mac's only path, no camera), through the same CRMHandshake.open the Paste button calls, and from an identity read back through the store. Each test step fails unless the suite wrote opened.txt, so a skipped suite cannot pass.
 - 14:37 UTC: gen 1 archived by the conductor. 0006 and 0007 sent for review to cl-2.crm.security gen 5 (session_01Kw9UwEXqR8pLxy5BhcNY7H), named by the conductor. If it asks, I seal vault 1geidrz3's key to its published key after checking it by clone. Nothing goes to cl-1.ios.crm for 0006 or 0007 until PASS; no real vault key on any device until then (Dinis's decision).
 - 14:38 UTC: crm.security gen 5 cannot review yet: its signing key was lost in a container rebuild (published signing sha256:9b820dfc483a6537 can no longer sign); it asked the conductor for a new key or a gen 6. Do NOT seal vault 1geidrz3 to that key. Holding for whichever security generation holds the next key.
+- 14:38 UTC: on the conductor's word, crm.security reviews from Git: 0006 (amended) is c8474d2, 0007 is a153084, both byte for byte as the vault (cmp).
+- 14:39 UTC: **security PASS** (cl-2.crm.security gen 5, by message; written review addendum 5 to be committed once its key is restored) on S-2 and T-1, 0005 met. Holds once crm-app CI is green on both simulators with opened.txt written, and Dinis sees the prompt on the iPhone and the Mac. Low notes: 0006-1 (failed protected add loses the secret: tell the person to set a passcode, never fall back), 0006-2 (refuse a protected name in the synchronised home, with a test), 0006-3 (CRMVault's crm-vault-key unprotected, Dinis's call). Recorded in vault 1geidrz3 status.md at 21db10457b8b for cl-1.ios.crm to apply 0005 to 0007 and run CI.
+- Next: offered patch 0008 for 0006-1 and 0006-2; no real vault key on any device until CI is green and Dinis has seen the prompt.
 
 # Now: cl-2.crm.ios@dinis gen 1
 

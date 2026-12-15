@@ -22,17 +22,17 @@
     ],
     "app_source": "voicedebrief/VoiceDebrief__App__iOS Apps/CRM, work/crm (keeper cl-1.ios.crm@dinis, account A); read by public clone; my patches go through vault 1geidrz3"
   },
-  "state": "0005 (pin), 0006 (Face ID, amended for the Mac) and 0007 (seal-for fixture, vault 2c74b9f3222e) in the vault, none compiled; 0006 and 0007 go to security review together (with cl-2.crm.security gen 5)",
+  "state": "0005 to 0007 passed by cl-2.crm.security gen 5 (14:39 UTC, conditions: CI green with opened.txt on both simulators, Dinis sees the prompt on iPhone and Mac); in vault 1geidrz3 (21db10457b8b) for cl-1.ios.crm to apply and run CI",
   "waiting_on": [
     {
-      "what": "security verdict on 0006 and 0007",
-      "who": "cl-2.crm.security gen 5 (session_01Kw9UwEXqR8pLxy5BhcNY7H)",
-      "since": "2026-12-15T14:37Z"
+      "what": "apply 0005 to 0007, CI run, report in the vault",
+      "who": "cl-1.ios.crm@dinis (account A)",
+      "since": "2026-12-15T14:40Z"
     },
     {
-      "what": "apply 0005 to 0007 on work/crm, CI, land with Dinis's yes",
-      "who": "cl-1.ios.crm@dinis (account A), via vault 1geidrz3",
-      "since": "2026-12-15T14:36Z"
+      "what": "security's written review (addendum 5), once its key is restored",
+      "who": "cl-2.crm.security gen 5",
+      "since": "2026-12-15T14:39Z"
     },
     {
       "what": "the pin's end date (0005 proposes 2026-12-31T23:59:59Z)",
