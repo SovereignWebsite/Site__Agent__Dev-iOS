@@ -22,10 +22,10 @@
     ],
     "app_source": "voicedebrief/VoiceDebrief__App__iOS Apps/CRM, work/crm (keeper cl-1.ios.crm@dinis, account A); read by public clone; my patches go through vault 1geidrz3"
   },
-  "state": "0005 to 0008 passed by cl-2.crm.security gen 5 (conditions: CI green with opened.txt on both simulators; Dinis sees the prompt on iPhone and Mac); in vault 1geidrz3 (ac1147516638) for cl-1.ios.crm to apply and run CI; 0006-3 with Dinis",
+  "state": "0005 to 0009 passed by cl-2.crm.security gen 5; in vault 1geidrz3 (57c8638d5097) for cl-1.ios.crm to apply and run CI; then Dinis's by-hand checks on iPhone and Mac",
   "waiting_on": [
     {
-      "what": "apply 0005 to 0008, CI run, report in the vault",
+      "what": "apply 0005 to 0009, CI run, report in the vault",
       "who": "cl-1.ios.crm@dinis (account A)",
       "since": "2026-12-15T14:40Z"
     },
@@ -35,9 +35,9 @@
       "since": "2026-12-15T14:39Z"
     },
     {
-      "what": "the pin's end date (0005 proposes 2026-12-31T23:59:59Z)",
+      "what": "later choices: crm-commit-signer protection; a Lock button",
       "who": "Dinis Cruz",
-      "since": "2026-12-15T14:27Z"
+      "since": "2026-12-15T15:37Z"
     }
   ],
   "updated": "2026-12-15T14:36Z",

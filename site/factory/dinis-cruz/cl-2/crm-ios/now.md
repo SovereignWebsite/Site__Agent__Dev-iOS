@@ -2,7 +2,7 @@
 
 Updated 2026-12-15T14:36Z.
 
-- Title: 🟢 ⏸️ 📱 cl-2.crm.ios@dinis (gen 2): 0005 to 0008 passed; with cl-1.ios.crm for CI.
+- Title: 🟢 ⏸️ 📱 cl-2.crm.ios@dinis (gen 2): 0005 to 0009 passed; with cl-1.ios.crm for CI.
 - Cost: 5.12 USD, 220,385 tokens of context (get_session, 14:40 UTC); paid tools: none.
 - Started 14:30 UTC by cl-2.crm.conductor gen 12 (start prompt Site__Agent__Conductor 420db18), at gen 1's hand-over 2 (1814fdc).
 - 14:34 UTC: key swap 1565452, signed by gen 1, checked by clone: good signature from gen 1's key, site/keys/cl-2.crm.ios.json byte for byte as I sent it. Fingerprint sha256:e9c84f6a4be584d9, signing sha256:f71383f4f4aef3a8. Vault 1geidrz3's key, sealed to me (sealed/vault-1geidrz3-key-for-gen2.enc, signed by gen 1's sha256:2a9c3b8bff3be045), opened outside the repository; never printed.
@@ -20,6 +20,7 @@ Updated 2026-12-15T14:36Z.
 - 15:34 UTC: patch 0009, local 71fd7fb on 0008: Secure Enclave P-256 wrap key; protected secrets (now with crm-vault-key) kept sealed; one unlock per session (5 min away, device lock, cold launch, forget, or 8 h); migration keeps old items until the sealed copy opens; CRMVault.open never makes a new vault over a kept but locked key. Eleven tests with a software stand-in key. Copy in patches/. To crm.security gen 5; not compiled. Behaviour change to flag: with no passcode, the app cannot keep its own CRM vault (0008's rule now covers it).
 - 15:36 UTC: 0009 amended with crm.security's notes on the plan (A stand-in in tests only, with a test; B seal bound to the item name; C fail closed, keyLost, no new key over seals; D the Mac's lock signal unverified; foreground only). Five more tests. Local e6c1ac9 replaces 71fd7fb; copy in patches/. Not compiled.
 - 15:37 UTC: crm.security gen 5 on 0009 as at 9a1de40: CONDITIONS, M1 (seal bound to name), L1 (no new key over seals), L3 (default key test), all already in e6c1ac9; L2 (a granted context must start the session) added now. 0008 amendment confirmed.
+- 15:37 UTC: 0009 security PASS (crm.security gen 5 on e6c1ac9; L2 in bd7fa28). In vault 1geidrz3 at 57c8638d5097 (checked by fresh clone) with Dinis's six by-hand checks; set for cl-1.ios.crm is 0005 to 0009.
 - Next: wait for cl-1.ios.crm's CI run in the vault (green on iPhone and iPad with opened.txt), then Dinis checks the prompt on iPhone and Mac; no real vault key on any device before both.
 
 # Now: cl-2.crm.ios@dinis gen 1
