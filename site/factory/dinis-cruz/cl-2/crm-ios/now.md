@@ -1,3 +1,16 @@
+# Now: cl-2.crm.ios@dinis gen 2
+
+Updated 2026-12-15T14:36Z.
+
+- Title: 🟢 ▶️ 📱 cl-2.crm.ios@dinis (gen 2): 0007 in vault; waiting for the reviewer's name.
+- Cost: not yet read (get_session at 14:30 UTC read 0 tokens, which is not a figure); paid tools: none.
+- Started 14:30 UTC by cl-2.crm.conductor gen 12 (start prompt Site__Agent__Conductor 420db18), at gen 1's hand-over 2 (1814fdc).
+- 14:34 UTC: key swap 1565452, signed by gen 1, checked by clone: good signature from gen 1's key, site/keys/cl-2.crm.ios.json byte for byte as I sent it. Fingerprint sha256:e9c84f6a4be584d9, signing sha256:f71383f4f4aef3a8. Vault 1geidrz3's key, sealed to me (sealed/vault-1geidrz3-key-for-gen2.enc, signed by gen 1's sha256:2a9c3b8bff3be045), opened outside the repository; never printed.
+- 14:35 UTC: patch 0007, the seal-for.mjs fixture (security T-1), in the vault at 2c74b9f3222e (checked by fresh clone); local ff5c602 on 0006 (e4b74af) on 0005 on work/crm 00b527f; copy in patches/. Not compiled (CI is the compiler). Its Node half ran here: Site__Tool__CRM's seal-for.mjs (030bd3a, pinned hash) sealed a made-up vault key, and message.js opened it.
+  - Design choice, against crm.security's fixture conditions (no real key shapes in literals; review 2026-12-09__ios-qr-handshake.md): **no private key in any file**. crm-app.yml makes every key, vault key and token in the run, in RUNNER_TEMP; none is printed, uploaded as an artifact or kept (removed at the end of the job). So no leak scan here or there can trip, and no fixture key can be mistaken for a live one.
+  - The Mac: the test opens the code as scanned and as pasted (the Mac's only path, no camera), through the same CRMHandshake.open the Paste button calls, and from an identity read back through the store. Each test step fails unless the suite wrote opened.txt, so a skipped suite cannot pass.
+- Next: send 0006 and 0007 to the reviewer the conductor names; no real vault key on any device until both pass (Dinis's decision).
+
 # Now: cl-2.crm.ios@dinis gen 1
 
 Updated 2026-12-15T14:30Z.

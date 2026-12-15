@@ -1,0 +1,328 @@
+From ff5c60253d8eb7a01574ac1ec5fb72868d3d1947 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 14:35:02 +0000
+Subject: [PATCH] SGit CRM: open a code sealed by Site__Tool__CRM's own
+ seal-for.mjs in CI (security T-1, the seal-for fixture)
+
+crm-app.yml fetches seal-for.mjs at Site__Tool__CRM 030bd3a and the pki.sgit.ai v0.2.28 modules it imports, each
+checked against a pinned hash (scripts/crm-interop/fetch_seal_for.sh). seal_for_make.mjs makes a device key and a
+stand-in agent key for the run, then runs seal-for.mjs, unedited, to seal a made-up vault key and token to the
+device's key QR text. CRMSealForInteropTests opens it on the iPhone and the iPad simulator, as scanned and as pasted
+(the Mac's path), from an identity read back through the store, and checks the refusals: signer not among the team
+(the app's own pins included), vault out of scope, another device, past seal-for's seven days. Each test step fails
+unless the suite wrote opened.txt, so a skipped suite cannot pass.
+
+Design choice (leak scans): no private key is in any file. Every key, vault key and token is made in the run, in
+RUNNER_TEMP, never printed, never uploaded as an artifact, and removed at the end of the job.
+
+Agent: cl-2.crm.ios@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwFiBJErA81Yj1oq9Ea
+Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ .github/workflows/crm-app.yml               |  32 +++++-
+ Apps/CRM/Tests/CRMSealForInteropTests.swift | 107 ++++++++++++++++++++
+ scripts/crm-interop/fetch_seal_for.sh       |  27 +++++
+ scripts/crm-interop/seal_for_make.mjs       |  53 ++++++++++
+ 4 files changed, 217 insertions(+), 2 deletions(-)
+ create mode 100644 Apps/CRM/Tests/CRMSealForInteropTests.swift
+ create mode 100755 scripts/crm-interop/fetch_seal_for.sh
+ create mode 100644 scripts/crm-interop/seal_for_make.mjs
+
+diff --git a/.github/workflows/crm-app.yml b/.github/workflows/crm-app.yml
+index 0a0188f..8221a92 100644
+--- a/.github/workflows/crm-app.yml
++++ b/.github/workflows/crm-app.yml
+@@ -3,8 +3,12 @@ name: crm app
+ # SGit CRM (Apps/CRM) has its own project and this workflow, so that it does not contend with the
+ # other apps'. Built by the CRM cell (cells/crm-ios/).
+ #
+-#   mac   one Mac: build for testing; Release build; unit tests on an iPhone and an iPad simulator;
+-#         TestFlight on a green push to dev, once switched on
++#   mac   one Mac: build for testing; Release build; the seal-for fixture; unit tests on an iPhone and an iPad
++#         simulator; TestFlight on a green push to dev, once switched on
++#
++# The seal-for fixture (security T-1): Site__Tool__CRM's own seal-for.mjs, at a pinned commit, seals a made-up vault
++# key to a device key made for the run; CRMSealForInteropTests opens it on each simulator, and each test step fails
++# unless it did. Every key in it is made for the run, never printed and never kept as an artifact.
+ #
+ # ios.yml runs the shared packages' own tests on any push that touches them.
+ on:
+@@ -17,6 +21,7 @@ on:
+       - 'Packages/SGitSecrets/**'
+       - '.github/workflows/crm-app.yml'
+       - '.github/scripts/**'
++      - 'scripts/crm-interop/**'
+   workflow_dispatch:
+ 
+ permissions:
+@@ -81,11 +86,19 @@ jobs:
+               MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+ 
++      - name: The seal-for fixture (Site__Tool__CRM's seal-for.mjs, throwaway keys; security T-1)
++        run: |
++          scripts/crm-interop/fetch_seal_for.sh "$RUNNER_TEMP/crm-tool"
++          node scripts/crm-interop/seal_for_make.mjs "$RUNNER_TEMP/crm-tool" "$RUNNER_TEMP/seal-for" | tee -a "$GITHUB_STEP_SUMMARY"
++          # xcodebuild passes TEST_RUNNER_<NAME> to the tests as <NAME>.
++          echo "TEST_RUNNER_CRM_SEAL_FOR_DIR=$RUNNER_TEMP/seal-for" >> "$GITHUB_ENV"
++
+       - name: Unit tests on the iPhone simulator
+         timeout-minutes: 20
+         run: |
+           u=$(.github/scripts/pick-simulator.py iPhone)
+           echo "simulator $u"
++          rm -f "$RUNNER_TEMP/seal-for/opened.txt"
+           .github/scripts/boot-simulator.sh "$u"
+           .github/scripts/run-and-summarize.sh "Unit tests (iPhone)" "$RUNNER_TEMP/logs/test-iphone.log" -- \
+             xcodebuild test-without-building -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+@@ -94,6 +107,11 @@ jobs:
+               -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 180 \
+               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO && status=0 || status=$?
+           xcrun simctl shutdown "$u" 2>/dev/null || true
++          if [ ! -s "$RUNNER_TEMP/seal-for/opened.txt" ]; then
++            echo "::error::the seal-for fixture was not opened (CRMSealForInteropTests did not run or failed)"; status=1
++          else
++            echo "seal-for fixture: $(cat "$RUNNER_TEMP/seal-for/opened.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
++          fi
+           exit $status
+ 
+       - name: Unit tests on the iPad simulator
+@@ -101,6 +119,7 @@ jobs:
+         run: |
+           u=$(.github/scripts/pick-simulator.py iPad)
+           echo "simulator $u"
++          rm -f "$RUNNER_TEMP/seal-for/opened.txt"
+           .github/scripts/boot-simulator.sh "$u"
+           .github/scripts/run-and-summarize.sh "Unit tests (iPad)" "$RUNNER_TEMP/logs/test-ipad.log" -- \
+             xcodebuild test-without-building -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+@@ -109,6 +128,11 @@ jobs:
+               -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 180 \
+               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO && status=0 || status=$?
+           xcrun simctl shutdown "$u" 2>/dev/null || true
++          if [ ! -s "$RUNNER_TEMP/seal-for/opened.txt" ]; then
++            echo "::error::the seal-for fixture was not opened (CRMSealForInteropTests did not run or failed)"; status=1
++          else
++            echo "seal-for fixture: $(cat "$RUNNER_TEMP/seal-for/opened.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
++          fi
+           exit $status
+ 
+       # TestFlight: only for a green push to dev, and only once the owner has registered ai.sgit.crm.app,
+@@ -138,6 +162,10 @@ jobs:
+         run: |
+           echo "### TestFlight skipped. CRM_APP_TESTFLIGHT is not 1 (it needs an App Store Connect record for ai.sgit.crm.app first)" >> "$GITHUB_STEP_SUMMARY"
+ 
++      - name: Remove the seal-for fixture's throwaway keys
++        if: always()
++        run: rm -rf "$RUNNER_TEMP/seal-for" "$RUNNER_TEMP/crm-tool"
++
+       - name: Keep the logs
+         if: always()
+         uses: actions/upload-artifact@v4
+diff --git a/Apps/CRM/Tests/CRMSealForInteropTests.swift b/Apps/CRM/Tests/CRMSealForInteropTests.swift
+new file mode 100644
+index 0000000..95d014d
+--- /dev/null
++++ b/Apps/CRM/Tests/CRMSealForInteropTests.swift
+@@ -0,0 +1,107 @@
++import Foundation
++import SGitPeople
++import Testing
++@testable import CRM
++
++/// Security T-1, the seal-for fixture: Site__Tool__CRM's own `crm/tools/seal-for.mjs`, unedited, sealed a made-up vault
++/// key and token to a device key minutes earlier in the same run (`scripts/crm-interop/seal_for_make.mjs`, from
++/// `crm-app.yml`), and CRMHandshake opens it here as the phone's scanner or the Mac's Paste field hands it over.
++/// Runs only with `CRM_SEAL_FOR_DIR` set (passed as `TEST_RUNNER_CRM_SEAL_FOR_DIR`); the workflow then checks that
++/// `opened.txt` was written, so a skipped suite cannot pass for an opened one. Every key in the folder was made for
++/// the run and protects nothing. By cl-2.crm.ios@dinis, 15 Dec 2026.
++@Suite("seal-for.mjs fixture", .enabled(if: ProcessInfo.processInfo.environment["CRM_SEAL_FOR_DIR"] != nil))
++struct CRMSealForInteropTests {
++    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["CRM_SEAL_FOR_DIR"] ?? "/nonexistent")
++
++    func read(_ name: String) throws -> String { try String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8) }
++
++    struct Expected: Decodable { var vaultKey, vaultID, token, from, to: String }
++    struct Device: Decodable { var bundle: PKIBundle; var encrypt: String; var sign: String }
++
++    func expected() throws -> Expected { try JSONDecoder().decode(Expected.self, from: Data(try read("expected.json").utf8)) }
++
++    /// D: made by the CRM tool's keys.js, its private halves passed on so that this device can be D.
++    func device() throws -> PKIIdentity {
++        let d = try JSONDecoder().decode(Device.self, from: Data(try read("device.json").utf8))
++        let encrypt = try #require(Data(base64Encoded: d.encrypt)), sign = try #require(Data(base64Encoded: d.sign))
++        let identity = PKIIdentity(bundle: try PKI.bundle(encryptPKCS8: encrypt, signPKCS8: sign, label: d.bundle.label),
++                                   encryptPKCS8: encrypt, signPKCS8: sign, created: Date())
++        #expect(identity.bundle.fingerprint == d.bundle.fingerprint)
++        #expect(identity.bundle.signingFingerprint == d.bundle.signingFingerprint)
++        return identity
++    }
++
++    /// A: the stand-in CRM agent's public bundle, as crm/team/keys/ holds one, with its fingerprints computed here.
++    func agent() throws -> PKIBundle {
++        let bundle = try PKIBundle(json: try PKIJSON(parsing: Data(try read("agent.json").utf8)))
++        #expect(CRMTeamKeys.fingerprint(pem: bundle.sign) == bundle.signingFingerprint)
++        #expect(CRMTeamKeys.fingerprint(pem: bundle.encrypt) == bundle.fingerprint)
++        return bundle
++    }
++
++    /// Only A, and only the fixture's vault: the same check the pinned scopes make for a real agent.
++    func allowsFixture(_ e: Expected) -> (String, String) -> Bool { { signer, vault in signer == e.from && vault == e.vaultID } }
++
++    @Test func theKeyQRThisDeviceShowsIsTheOneSealForTook() throws {
++        let me = try device()
++        let shown = try CRMHandshake.keyQRText(me.bundle)
++        #expect(shown == (try read("device-key.txt")).trimmingCharacters(in: .whitespacesAndNewlines))
++    }
++
++    @Test func opensWhatSealForSealed() throws {
++        let e = try expected(), me = try device(), a = try agent()
++        #expect(me.bundle.signingFingerprint == e.to)
++        let sealed = try read("sealed.txt")
++        // As scanned (the QR's text) and as pasted on the Mac (with the line end and stray spaces a paste can carry).
++        for text in [sealed.trimmingCharacters(in: .whitespacesAndNewlines), sealed, "  " + sealed + "\n"] {
++            let got = try CRMHandshake.open(text, me: me, team: [a], allows: allowsFixture(e))
++            #expect(got == CRMHandshake.Received(vaultKey: e.vaultKey, token: e.token, from: e.from))
++            #expect(got.vaultID == e.vaultID)
++        }
++        try Data("opened \(e.vaultID) from \(e.from)\n".utf8).write(to: folder.appendingPathComponent("opened.txt"))
++    }
++
++    @Test func theIdentityKeptInTheStoreOpensItToo() throws {
++        let e = try expected(), d = try device(), a = try agent()
++        let store = MemoryStore()
++        store.set(CRMHandshake.identityName, try JSONEncoder().encode(d), .thisDeviceOnly)
++        let me = try CRMHandshake(store: store).identity(label: "unused: the kept identity is read, not made")
++        #expect(me.bundle.signingFingerprint == e.to)
++        let got = try CRMHandshake.open(try read("sealed.txt"), me: me, team: [a], allows: allowsFixture(e))
++        #expect(got.vaultKey == e.vaultKey)
++    }
++
++    @Test func refusedWithoutTheSignerAmongTheTeam() throws {
++        let e = try expected(), me = try device()
++        // The app's own pins do not hold the throwaway agent, so the real default path refuses it.
++        #expect(throws: CRMHandshake.Failure.notFromTheTeam) {
++            try CRMHandshake.open(try read("sealed.txt"), me: me, team: CRMTeamKeys.bundles())
++        }
++        #expect(throws: CRMHandshake.Failure.notFromTheTeam) {
++            try CRMHandshake.open(try read("sealed.txt"), me: me, team: [], allows: allowsFixture(e))
++        }
++    }
++
++    @Test func refusedOutsideTheSignersScope() throws {
++        let e = try expected(), me = try device(), a = try agent()
++        #expect(throws: CRMHandshake.Failure.vaultNotAllowed(e.vaultID)) {
++            try CRMHandshake.open(try read("sealed.txt"), me: me, team: [a], allows: { _, vault in vault == "lw6wfak9" })
++        }
++    }
++
++    @Test func refusedByAnotherDevice() throws {
++        let e = try expected(), a = try agent()
++        let other = try PKI.generate(label: "another device (throwaway)")
++        #expect(throws: CRMHandshake.Failure.notSealed) {
++            try CRMHandshake.open(try read("sealed.txt"), me: other, team: [a], allows: allowsFixture(e))
++        }
++    }
++
++    @Test func refusedOnceSealForsSevenDaysAreOver() throws {
++        let e = try expected(), me = try device(), a = try agent()
++        let late = Date().addingTimeInterval(7 * 86_400 + 3_600)
++        #expect(throws: CRMHandshake.Failure.expired) {
++            try CRMHandshake.open(try read("sealed.txt"), me: me, team: [a], now: late, allows: allowsFixture(e))
++        }
++    }
++}
+diff --git a/scripts/crm-interop/fetch_seal_for.sh b/scripts/crm-interop/fetch_seal_for.sh
+new file mode 100755
+index 0000000..cd47c2e
+--- /dev/null
++++ b/scripts/crm-interop/fetch_seal_for.sh
+@@ -0,0 +1,27 @@
++#!/usr/bin/env bash
++# Lays out Site__Tool__CRM's seal-for.mjs as it sits in that repository (crm/tools/), with the pki.sgit.ai modules it
++# imports (crm/vendor/pki/v0.2.28/, which the CRM tool vendors unedited: the same files and hashes as
++# ../pki-interop/fetch_pki_lib.sh). Each file is checked against the hash pinned here. Portable to the macOS runner
++# (shasum), where crm-app.yml runs it. To move to a newer seal-for.mjs, change COMMIT and its hash together, after
++# reading the change.
++#
++#   fetch_seal_for.sh <folder to lay the CRM tool out in>
++set -euo pipefail
++out=${1:?a folder to lay the CRM tool out in}
++COMMIT=030bd3aec02d92282a45bcdcdd118881ae7df996   # Site__Tool__CRM dev, 15 Dec 2026
++HASH=c4ed2ddd1ff0033f21a4aa206d34a540d335cfee48ab5bce77aa22c9eede9298
++PKI=v0/v0.2/v0.2.28
++sha() { if command -v shasum >/dev/null; then shasum -a 256 "$1"; else sha256sum "$1"; fi | cut -d' ' -f1; }
++fetch() { # <url> <file> <hash>
++  mkdir -p "$(dirname "$2")"
++  curl -fsS --retry 3 -o "$2" "$1"
++  local got; got=$(sha "$2")
++  if [ "$got" != "$3" ]; then echo "::error::${2#"$out"/} is $got, expected $3"; exit 1; fi
++  echo "${2#"$out"/} $got"
++}
++fetch "https://raw.githubusercontent.com/SovereignWebsite/Site__Tool__CRM/$COMMIT/crm/tools/seal-for.mjs" \
++  "$out/crm/tools/seal-for.mjs" "$HASH"
++fetch "https://pki.sgit.ai/lib/$PKI/keys.js" "$out/crm/vendor/pki/v0.2.28/keys.js" \
++  7c97cbd9dab3c3969b6bed4f24bce211c0406cee15c5a88458fec9fc5d48d143
++fetch "https://pki.sgit.ai/lib/$PKI/message.js" "$out/crm/vendor/pki/v0.2.28/message.js" \
++  ad91e33ab9a711cad431bfc92f5610c5fe131e828a8e99450dbeccb1535b3b49
+diff --git a/scripts/crm-interop/seal_for_make.mjs b/scripts/crm-interop/seal_for_make.mjs
+new file mode 100644
+index 0000000..732f8d7
+--- /dev/null
++++ b/scripts/crm-interop/seal_for_make.mjs
+@@ -0,0 +1,53 @@
++// Site__Tool__CRM's own seal-for.mjs against SGit CRM's CRMHandshake (security T-1, the seal-for fixture).
++// Every key, vault key and token here is made for the run, protects nothing and is never printed or kept as an artifact.
++//
++//   node seal_for_make.mjs <Site__Tool__CRM checkout> <work folder>
++//
++// It makes, with the CRM tool's own vendored pki.sgit.ai keys.js (v0.2.28):
++//   device.json   D, the phone's identity: bundle and both private halves (PKCS#8, base64), so Swift can be D
++//   agent.json    A, a stand-in CRM agent: its public bundle, as crm/team/keys/<agent>.json holds one
++//   agent.sign    A's signing private half (PKCS#8 DER), as seal-for.mjs --sign-key takes it
++// then runs seal-for.mjs (unedited) to seal a made-up vault key and token from A to D's key QR text, and writes
++//   sealed.txt    seal-for.mjs's output: the sealed QR text the app scans, or that is pasted on the Mac
++//   expected.json what the app must read out of it: vault key, token, vault id, signer
++import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
++import { execFileSync } from 'node:child_process'
++import { randomBytes } from 'node:crypto'
++import { pathToFileURL } from 'node:url'
++import { resolve, join } from 'node:path'
++
++const [crm, work] = process.argv.slice(2).map(p => p && resolve(p))
++if (!crm || !work) { console.error('usage: seal_for_make.mjs <Site__Tool__CRM checkout> <work folder>'); process.exit(2) }
++mkdirSync(work, { recursive: true })
++const lib = join(crm, 'crm/vendor/pki/v0.2.28')
++const K = await import(pathToFileURL(join(lib, 'keys.js')).href)
++const M = await import(pathToFileURL(join(lib, 'message.js')).href)
++
++// Made-up values in the shapes the app reads: CRMHandshake.vaultKey takes [a-z0-9]{16,64}:[a-z0-9]{4,32}.
++const az = n => [...randomBytes(n)].map(b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('')
++const vaultID = 'ci' + az(8)
++const vaultKey = az(24) + ':' + vaultID
++const token = 'throwaway-' + randomBytes(16).toString('hex')
++
++const d = await K.generate('device for the seal-for fixture (throwaway)')
++const a = await K.generate('cl-2-crm-ci-fixture (throwaway)')
++const put = (name, data, mode = 0o600) => writeFileSync(join(work, name), data, { mode })
++put('device.json', JSON.stringify({ bundle: d.bundle, encrypt: K.b64(d.private.encrypt), sign: K.b64(d.private.sign) }))
++put('agent.json', JSON.stringify({ ...a.bundle, agent: 'cl-2.crm.ci-fixture@throwaway' }))
++put('agent.sign', a.private.sign)
++put('vault-key', vaultKey + '\n')
++put('token', token + '\n')
++// D's key as the phone shows it: the same QR text CRMHandshake.keyQRText makes.
++put('device-key.txt', M.qrKey({ fp: d.bundle.signing_fingerprint, label: d.bundle.label, code: M.keyCode(d.bundle).code }) + '\n')
++
++execFileSync(process.execPath, [join(crm, 'crm/tools/seal-for.mjs'),
++    '--to', join(work, 'device-key.txt'), '--vault-key-file', join(work, 'vault-key'), '--token-file', join(work, 'token'),
++    '--sign-key', join(work, 'agent.sign'), '--from-bundle', join(work, 'agent.json'),
++    '--for', 'the CI fixture', '--vault-name', 'fixture', '--out', join(work, 'sealed.txt')], { stdio: ['ignore', 'ignore', 'inherit'] })
++
++const sealed = readFileSync(join(work, 'sealed.txt'), 'utf8')
++const q = M.parseQrText(sealed.trim())
++if (q.kind !== 'sealed' || q.to !== d.bundle.signing_fingerprint) throw new Error('seal-for.mjs did not write a sealed QR text for D')
++if (sealed.includes(vaultKey) || sealed.includes(token)) throw new Error('the vault key or token is readable in the sealed text')
++put('expected.json', JSON.stringify({ vaultKey, vaultID, token, from: a.bundle.signing_fingerprint, to: d.bundle.signing_fingerprint }))
++console.log(`seal-for.mjs sealed a made-up vault key (vault ${vaultID}) from A ${a.bundle.signing_fingerprint} to D ${d.bundle.signing_fingerprint}; ${sealed.trim().length} characters`)
+-- 
+2.43.0
+

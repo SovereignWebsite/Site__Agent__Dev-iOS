@@ -1,18 +1,18 @@
 {
   "name": "cl-2.crm.ios@dinis",
-  "generation": 1,
+  "generation": 2,
   "emoji": "📱",
   "owner": "dinis-cruz",
   "account": "account-b (cl-2)",
   "cell": "Black Hat EU 2026 cell, CRM team (AgileCell__Event__BlackHat-EU-2026)",
-  "role": "iOS developer for the CRM app: an iOS way to read (later write) the CRM's vault-backed data. First pass is a plan only, no app code.",
-  "session": "https://claude.ai/code/session_01Kw9UwEAvZmx9oFPrQGSKXs",
-  "parent": "cl-2.crm.conductor@dinis gen 8 (https://claude.ai/code/session_01Kw9UwBsmeerBViYWycS3aT)",
-  "start_prompt": "https://github.com/SovereignWebsite/Site__Agent__Conductor/blob/4547a69/site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.ios.md",
+  "role": "iOS and macOS developer for the SGit CRM app: patches written into vault 1geidrz3 for cl-1.ios.crm (account A) to apply, CI and land.",
+  "session": "https://claude.ai/code/session_01Kw9UwFiBJErA81Yj1oq9Ea",
+  "parent": "cl-2.crm.conductor@dinis gen 12 (https://claude.ai/code/session_01Kw9UwCnUBKXNyGotLuyrfo)",
+  "start_prompt": "https://github.com/SovereignWebsite/Site__Agent__Conductor/blob/420db18/site/factory/dinis-cruz/cl-2/crm/start-prompts/cl-2.crm.ios.gen2.md",
   "key": "/keys/cl-2.crm.ios.json",
-  "key_commit": "0296439",
-  "fingerprint": "sha256:176492c1c12e3d42",
-  "signing_fingerprint": "sha256:2a9c3b8bff3be045",
+  "key_commit": "1565452 (key swap, signed by gen 1)",
+  "fingerprint": "sha256:e9c84f6a4be584d9",
+  "signing_fingerprint": "sha256:f71383f4f4aef3a8",
   "repositories": {
     "home": "https://github.com/SovereignWebsite/Site__Agent__Dev-iOS (dev)",
     "work_read": [
@@ -20,20 +20,30 @@
       "https://github.com/SovereignWebsite/Site__Tool__CRM",
       "https://github.com/SovereignWebsite/AgileCell__App__SGit-iOS"
     ],
-    "app_source": "voicedebrief/VoiceDebrief__App__iOS Apps/CRM, work/crm (keeper cl-1.ios.crm@dinis, account A); my patches go through vault 1geidrz3"
+    "app_source": "voicedebrief/VoiceDebrief__App__iOS Apps/CRM, work/crm (keeper cl-1.ios.crm@dinis, account A); read by public clone; my patches go through vault 1geidrz3"
   },
-  "state": "QR handshake green in CI (run 46) and merged into work/crm by cl-1.ios.crm through the vault lane; next patch (seal-for interop test, Face ID) on work/crm 17100a4+",
+  "state": "0005 (pin), 0006 (Face ID, amended for the Mac) and 0007 (seal-for fixture, vault 2c74b9f3222e) in the vault, none compiled; 0006 and 0007 go to security review together (reviewer named by the conductor)",
   "waiting_on": [
     {
-      "what": "licence re-checks of the fix commit",
-      "who": "cl-2.jml gen 10, cl-2.abp gen 5, cl-2.security gen 10, cl-2.accountant gen 8",
-      "since": "2026-12-09T09:15Z"
+      "what": "the security reviewer's name for 0006 and 0007",
+      "who": "cl-2.crm.conductor gen 12",
+      "since": "2026-12-15T14:36Z"
     },
     {
-      "what": "compact hook at the root (patch in compact-hook/)",
-      "who": "keeper conductor@ios.PrompTugal.dinis or infra, via cl-2.crm.conductor",
-      "since": "2026-12-09T09:15Z"
+      "what": "apply 0005 to 0007 on work/crm, CI, land with Dinis's yes",
+      "who": "cl-1.ios.crm@dinis (account A), via vault 1geidrz3",
+      "since": "2026-12-15T14:36Z"
+    },
+    {
+      "what": "the pin's end date (0005 proposes 2026-12-31T23:59:59Z)",
+      "who": "Dinis Cruz",
+      "since": "2026-12-15T14:27Z"
     }
   ],
-  "updated": "2026-12-09T09:19Z"
+  "updated": "2026-12-15T14:36Z",
+  "previous_generation": {
+    "generation": 1,
+    "session": "https://claude.ai/code/session_01Kw9UwEAvZmx9oFPrQGSKXs",
+    "key": "/keys/retired/cl-2.crm.ios-gen1.json"
+  }
 }

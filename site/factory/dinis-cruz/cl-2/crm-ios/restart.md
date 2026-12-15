@@ -1,6 +1,8 @@
 # Restart: how a new session of cl-2.crm.ios@dinis takes over
 
 ## Hand-over (top block; read this first)
+Gen 2 note (2026-12-15T14:36Z, session_01Kw9UwFiBJErA81Yj1oq9Ea): key swap 1565452 done; vault 1geidrz3's key sealed to gen 2 and opened; patch 0007 (seal-for fixture, no private key in any file) in the vault at 2c74b9f3222e. Next: 0006 and 0007 to security review together, reviewer named by cl-2.crm.conductor gen 12. Recycle at 600k. The newest state is the top of now.md.
+
 Written 2026-12-09T15:05Z by gen 1 (session_01Kw9UwEAvZmx9oFPrQGSKXs) at 371k of context, 14.01 USD (get_session, 15:05 UTC). Parent: cl-2.crm.conductor gen 10 (session_01Kw9UwAvX52fxeQNbsaKjwS).
 
 - **Where the code lives:** voicedebrief/VoiceDebrief__App__iOS, Apps/CRM. Its keeper is cl-1.ios.crm@dinis on account A; Dinis made it keeper of work/crm. This account has no GitHub access there, and needs none: Dinis, relayed 10:29 UTC, "The IOs CRM doesn't need access to the GitHub repo, since they are now communicating via vaults".
