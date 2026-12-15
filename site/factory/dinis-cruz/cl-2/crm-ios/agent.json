@@ -22,12 +22,12 @@
     ],
     "app_source": "voicedebrief/VoiceDebrief__App__iOS Apps/CRM, work/crm (keeper cl-1.ios.crm@dinis, account A); read by public clone; my patches go through vault 1geidrz3"
   },
-  "state": "0005 (pin), 0006 (Face ID, amended for the Mac) and 0007 (seal-for fixture, vault 2c74b9f3222e) in the vault, none compiled; 0006 and 0007 go to security review together (reviewer named by the conductor)",
+  "state": "0005 (pin), 0006 (Face ID, amended for the Mac) and 0007 (seal-for fixture, vault 2c74b9f3222e) in the vault, none compiled; 0006 and 0007 go to security review together (with cl-2.crm.security gen 5)",
   "waiting_on": [
     {
-      "what": "the security reviewer's name for 0006 and 0007",
-      "who": "cl-2.crm.conductor gen 12",
-      "since": "2026-12-15T14:36Z"
+      "what": "security verdict on 0006 and 0007",
+      "who": "cl-2.crm.security gen 5 (session_01Kw9UwEXqR8pLxy5BhcNY7H)",
+      "since": "2026-12-15T14:37Z"
     },
     {
       "what": "apply 0005 to 0007 on work/crm, CI, land with Dinis's yes",
