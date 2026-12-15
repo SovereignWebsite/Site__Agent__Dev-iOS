@@ -1,4 +1,4 @@
-From 84bd3d25b81acae4606ed2182621c346eeda90bd Mon Sep 17 00:00:00 2001
+From e4b74afbd852f4b49a0827d52ed8d8f73d71958e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 15 Dec 2026 14:29:01 +0000
 Subject: [PATCH] SGit CRM: Face ID (or passcode) before the device identity,
@@ -14,25 +14,25 @@ Claude-Session: https://claude.ai/code/session_01Kw9UwEAvZmx9oFPrQGSKXs
 Co-Authored-By: Claude <noreply@anthropic.com>
 ---
  Apps/CRM/CRM.xcodeproj/project.pbxproj        |  2 +
- .../Engine/ProtectedKeychainStore.swift       | 88 +++++++++++++++++++
+ .../Engine/ProtectedKeychainStore.swift       | 92 +++++++++++++++++++
  Apps/CRM/Sources/Engine/SecretStore.swift     |  4 +
  Apps/CRM/Sources/WebCRM/CRMHandshake.swift    |  4 +-
  .../CRM/Sources/WebCRM/CRMHandshakeView.swift |  2 +-
  Apps/CRM/Sources/WebCRM/TeamVault.swift       |  6 +-
- .../Tests/ProtectedKeychainStoreTests.swift   | 35 ++++++++
- 7 files changed, 135 insertions(+), 6 deletions(-)
+ .../Tests/ProtectedKeychainStoreTests.swift   | 35 +++++++
+ 7 files changed, 139 insertions(+), 6 deletions(-)
  create mode 100644 Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift
  create mode 100644 Apps/CRM/Tests/ProtectedKeychainStoreTests.swift
 
 diff --git a/Apps/CRM/CRM.xcodeproj/project.pbxproj b/Apps/CRM/CRM.xcodeproj/project.pbxproj
-index cf40652..31b5b98 100644
+index cf40652..f4aa2f9 100644
 --- a/Apps/CRM/CRM.xcodeproj/project.pbxproj
 +++ b/Apps/CRM/CRM.xcodeproj/project.pbxproj
 @@ -275,6 +275,7 @@
  				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
  				INFOPLIST_KEY_NSCameraUsageDescription = "SGit CRM uses the camera to scan the QR code of a vault key.";
-+				INFOPLIST_KEY_NSFaceIDUsageDescription = "SGit CRM asks for Face ID before it uses your CRM vault key.";
++				INFOPLIST_KEY_NSFaceIDUsageDescription = "SGit CRM asks for Face ID, Touch ID or your passcode before it uses your CRM vault key.";
  				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
  				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
  				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -40,16 +40,16 @@ index cf40652..31b5b98 100644
  				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
  				INFOPLIST_KEY_NSCameraUsageDescription = "SGit CRM uses the camera to scan the QR code of a vault key.";
-+				INFOPLIST_KEY_NSFaceIDUsageDescription = "SGit CRM asks for Face ID before it uses your CRM vault key.";
++				INFOPLIST_KEY_NSFaceIDUsageDescription = "SGit CRM asks for Face ID, Touch ID or your passcode before it uses your CRM vault key.";
  				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
  				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
  				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 diff --git a/Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift b/Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift
 new file mode 100644
-index 0000000..4d0feae
+index 0000000..6729b06
 --- /dev/null
 +++ b/Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,92 @@
 +import Foundation
 +import LocalAuthentication
 +import Security
@@ -59,6 +59,10 @@ index 0000000..4d0feae
 +/// Those items are this device only, readable only while it is unlocked, and each read asks the person
 +/// (SecAccessControl .userPresence: biometry, falling back to the passcode). Every other name is kept as
 +/// KeychainStore keeps it.
++///
++/// On a Mac (this iPhone/iPad build run as "Designed for iPad" on Apple silicon) the same code applies: the items
++/// live in the Mac's data-protection Keychain, and .userPresence asks for Touch ID or the login password. The gate is
++/// on the stored names, so a key that arrives by Paste is protected exactly as one scanned by camera.
 +///
 +/// Items saved before this store existed have no access control: the first read of one re-saves it with the
 +/// control, so an existing install is protected from its next launch. By cl-2.crm.ios@dinis, 15 Dec 2026. Apache-2.0.
@@ -182,7 +186,7 @@ index 85e1b78..53720ab 100644
      /// The key QR's text: `{"v":1,"kind":"pki.sgit.ai/qr/key/v1","fp","label","code"}`, in pki.sgit.ai's own key order
      /// (message.js qrKey), so the agent's `parseQrText` takes it. Public: safe to show.
 diff --git a/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
-index 82f2197..3a51fbb 100644
+index 82f2197..9b47aab 100644
 --- a/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
 +++ b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
 @@ -39,7 +39,7 @@ struct CRMHandshakeView: View {
@@ -190,7 +194,7 @@ index 82f2197..3a51fbb 100644
                  Text("1. Your device's key")
              } footer: {
 -                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves are kept in this device's Keychain (this device only, in no backup); Face ID protection is still to come.")
-+                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves are kept in this device's Keychain (this device only, in no backup), behind Face ID or your passcode.")
++                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves are kept in this device's Keychain (this device only, in no backup), behind Face ID, Touch ID or your passcode (on a Mac: Touch ID or your login password).")
              }
              Section {
                  if QRScanner.canScan {

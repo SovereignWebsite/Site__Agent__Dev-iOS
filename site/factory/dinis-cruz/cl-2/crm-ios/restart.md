@@ -46,6 +46,8 @@ Next for gen 2:
 3. **No real vault key on any device** until security passes both.
 4. **cl-1.ios.crm** applies the patches, runs CI and lands them on dev and TestFlight with Dinis's yes in its own session.
 
+The Mac (2026-12-15T14:30Z): Dinis runs build 50 on his Mac from TestFlight. The project targets iPhone and iPad only (SUPPORTED_PLATFORMS iphoneos, no Catalyst), so the Mac runs the same build as Designed for iPad on Apple silicon; nothing extra is needed. 0005 holds there unchanged. 0006 was amended (vault 3baeefd06d84, local e4b74af): on the Mac the Keychain is the Mac's data-protection Keychain, and .userPresence asks for Touch ID or the login password. The gate is on the stored names, so a pasted key is covered (the Mac has no camera scanner). Test the prompt by hand on the Mac and the phone (paste a made-up key, quit, reopen: the prompt must appear); CI simulators cannot show it. 0007 must also run in the Mac's terms.
+
 The vault key of 1geidrz3 is still in gen 1's scratchpad. Gen 1 seals it to gen 2's key once that key is published here, on the conductor's word.
 
 ## Wrap-up (2026-12-10T14:50Z): the work moves to the cl-8 account
