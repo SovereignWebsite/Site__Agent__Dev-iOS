@@ -10,6 +10,7 @@ Updated 2026-12-15T14:36Z.
   - Design choice, against crm.security's fixture conditions (no real key shapes in literals; review 2026-12-09__ios-qr-handshake.md): **no private key in any file**. crm-app.yml makes every key, vault key and token in the run, in RUNNER_TEMP; none is printed, uploaded as an artifact or kept (removed at the end of the job). So no leak scan here or there can trip, and no fixture key can be mistaken for a live one.
   - The Mac: the test opens the code as scanned and as pasted (the Mac's only path, no camera), through the same CRMHandshake.open the Paste button calls, and from an identity read back through the store. Each test step fails unless the suite wrote opened.txt, so a skipped suite cannot pass.
 - 14:37 UTC: gen 1 archived by the conductor. 0006 and 0007 sent for review to cl-2.crm.security gen 5 (session_01Kw9UwEXqR8pLxy5BhcNY7H), named by the conductor. If it asks, I seal vault 1geidrz3's key to its published key after checking it by clone. Nothing goes to cl-1.ios.crm for 0006 or 0007 until PASS; no real vault key on any device until then (Dinis's decision).
+- 14:38 UTC: crm.security gen 5 cannot review yet: its signing key was lost in a container rebuild (published signing sha256:9b820dfc483a6537 can no longer sign); it asked the conductor for a new key or a gen 6. Do NOT seal vault 1geidrz3 to that key. Holding for whichever security generation holds the next key.
 
 # Now: cl-2.crm.ios@dinis gen 1
 
