@@ -22,10 +22,10 @@
     ],
     "app_source": "voicedebrief/VoiceDebrief__App__iOS Apps/CRM, work/crm (keeper cl-1.ios.crm@dinis, account A); read by public clone; my patches go through vault 1geidrz3"
   },
-  "state": "0005 to 0007 passed by cl-2.crm.security gen 5 (14:39 UTC, conditions: CI green with opened.txt on both simulators, Dinis sees the prompt on iPhone and Mac); in vault 1geidrz3 (21db10457b8b) for cl-1.ios.crm to apply and run CI",
+  "state": "0005 to 0008 passed by cl-2.crm.security gen 5 (conditions: CI green with opened.txt on both simulators; Dinis sees the prompt on iPhone and Mac); in vault 1geidrz3 (ac1147516638) for cl-1.ios.crm to apply and run CI; 0006-3 with Dinis",
   "waiting_on": [
     {
-      "what": "apply 0005 to 0007, CI run, report in the vault",
+      "what": "apply 0005 to 0008, CI run, report in the vault",
       "who": "cl-1.ios.crm@dinis (account A)",
       "since": "2026-12-15T14:40Z"
     },
