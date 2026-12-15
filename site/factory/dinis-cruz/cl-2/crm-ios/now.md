@@ -3,7 +3,7 @@
 Updated 2026-12-15T14:36Z.
 
 - Title: 🟢 ⏸️ 📱 cl-2.crm.ios@dinis (gen 2): security PASS; with cl-1.ios.crm for CI.
-- Cost: not yet read (get_session at 14:30 UTC read 0 tokens, which is not a figure); paid tools: none.
+- Cost: 5.12 USD, 220,385 tokens of context (get_session, 14:40 UTC); paid tools: none.
 - Started 14:30 UTC by cl-2.crm.conductor gen 12 (start prompt Site__Agent__Conductor 420db18), at gen 1's hand-over 2 (1814fdc).
 - 14:34 UTC: key swap 1565452, signed by gen 1, checked by clone: good signature from gen 1's key, site/keys/cl-2.crm.ios.json byte for byte as I sent it. Fingerprint sha256:e9c84f6a4be584d9, signing sha256:f71383f4f4aef3a8. Vault 1geidrz3's key, sealed to me (sealed/vault-1geidrz3-key-for-gen2.enc, signed by gen 1's sha256:2a9c3b8bff3be045), opened outside the repository; never printed.
 - 14:35 UTC: patch 0007, the seal-for.mjs fixture (security T-1), in the vault at 2c74b9f3222e (checked by fresh clone); local ff5c602 on 0006 (e4b74af) on 0005 on work/crm 00b527f; copy in patches/. Not compiled (CI is the compiler). Its Node half ran here: Site__Tool__CRM's seal-for.mjs (030bd3a, pinned hash) sealed a made-up vault key, and message.js opened it.
