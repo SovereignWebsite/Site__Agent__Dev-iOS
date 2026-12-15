@@ -16,3 +16,4 @@ Conditions before a real vault or TestFlight (security): Face ID, the seal-for.m
 | 9 Dec 13:11 | cl-1.ios.crm | Released as v0.1.158: crm app run 50 green, uploaded to TestFlight. Next patch base: work/crm 00b527f or later. |
 
 | 0005 pin gen 4 (K3) | written 15 Dec, not compiled: pins cl-2.crm.blackhat-eu gen 4 (sha256:98eccf0d90b6fb24), scope lw6wfak9, until 2026-12-31T23:59:59Z (proposed; Dinis to confirm); base work/crm 00b527f | cl-1.ios.crm to check the key file's signature, apply, CI; Dinis's yes for dev and TestFlight |
+| 0006 Face ID (S-2) | written 15 Dec, not compiled: ProtectedKeychainStore (.userPresence, WhenUnlockedThisDeviceOnly) for identity, vault key, token; has() without prompt; NSFaceIDUsageDescription; on top of 0005 | CI compile; cl-2.crm.security gen 4 review |

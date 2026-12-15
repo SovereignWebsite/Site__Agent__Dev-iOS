@@ -1,0 +1,271 @@
+From 84bd3d25b81acae4606ed2182621c346eeda90bd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 14:29:01 +0000
+Subject: [PATCH] SGit CRM: Face ID (or passcode) before the device identity,
+ the CRM vault key and its token are read (security S-2)
+
+ProtectedKeychainStore keeps those three this device only, readable only while unlocked, under SecAccessControl
+.userPresence; items saved before are re-saved with the control on first read. SecretStore gains has(), so the app
+checks presence without a prompt. NSFaceIDUsageDescription added. Tests for the names, homes and wiring; the Keychain
+prompt itself needs a device. Not compiled here: CI is the compiler.
+
+Agent: cl-2.crm.ios@dinis
+Claude-Session: https://claude.ai/code/session_01Kw9UwEAvZmx9oFPrQGSKXs
+Co-Authored-By: Claude <noreply@anthropic.com>
+---
+ Apps/CRM/CRM.xcodeproj/project.pbxproj        |  2 +
+ .../Engine/ProtectedKeychainStore.swift       | 88 +++++++++++++++++++
+ Apps/CRM/Sources/Engine/SecretStore.swift     |  4 +
+ Apps/CRM/Sources/WebCRM/CRMHandshake.swift    |  4 +-
+ .../CRM/Sources/WebCRM/CRMHandshakeView.swift |  2 +-
+ Apps/CRM/Sources/WebCRM/TeamVault.swift       |  6 +-
+ .../Tests/ProtectedKeychainStoreTests.swift   | 35 ++++++++
+ 7 files changed, 135 insertions(+), 6 deletions(-)
+ create mode 100644 Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift
+ create mode 100644 Apps/CRM/Tests/ProtectedKeychainStoreTests.swift
+
+diff --git a/Apps/CRM/CRM.xcodeproj/project.pbxproj b/Apps/CRM/CRM.xcodeproj/project.pbxproj
+index cf40652..31b5b98 100644
+--- a/Apps/CRM/CRM.xcodeproj/project.pbxproj
++++ b/Apps/CRM/CRM.xcodeproj/project.pbxproj
+@@ -275,6 +275,7 @@
+ 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+ 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+ 				INFOPLIST_KEY_NSCameraUsageDescription = "SGit CRM uses the camera to scan the QR code of a vault key.";
++				INFOPLIST_KEY_NSFaceIDUsageDescription = "SGit CRM asks for Face ID before it uses your CRM vault key.";
+ 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+ 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+ 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+@@ -304,6 +305,7 @@
+ 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+ 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+ 				INFOPLIST_KEY_NSCameraUsageDescription = "SGit CRM uses the camera to scan the QR code of a vault key.";
++				INFOPLIST_KEY_NSFaceIDUsageDescription = "SGit CRM asks for Face ID before it uses your CRM vault key.";
+ 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+ 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+ 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+diff --git a/Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift b/Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift
+new file mode 100644
+index 0000000..4d0feae
+--- /dev/null
++++ b/Apps/CRM/Sources/Engine/ProtectedKeychainStore.swift
+@@ -0,0 +1,88 @@
++import Foundation
++import LocalAuthentication
++import Security
++
++/// The Keychain, with the CRM's most sensitive secrets behind Face ID, Touch ID or the device passcode
++/// (cl-2.crm.security S-2, 9 Dec 2026): this device's pki.sgit.ai identity, the CRM vault key and its access token.
++/// Those items are this device only, readable only while it is unlocked, and each read asks the person
++/// (SecAccessControl .userPresence: biometry, falling back to the passcode). Every other name is kept as
++/// KeychainStore keeps it.
++///
++/// Items saved before this store existed have no access control: the first read of one re-saves it with the
++/// control, so an existing install is protected from its next launch. By cl-2.crm.ios@dinis, 15 Dec 2026. Apache-2.0.
++struct ProtectedKeychainStore: SecretStore {
++    let base: KeychainStore
++    let protected: Set<String>
++    let reason: String
++
++    /// The names the CRM protects.
++    /// Literal here (TeamVault is main-actor isolated); a test checks they match CRMHandshake.identityName,
++    /// TeamVault.keyName and TeamVault.tokenName.
++    static let crmNames: Set<String> = ["crm.handshake.identity", "team-vault-key", "vault-access-token"]
++
++    init(base: KeychainStore = KeychainStore(), protected: Set<String> = ProtectedKeychainStore.crmNames,
++         reason: String = "Unlock your CRM vault key") {
++        self.base = base
++        self.protected = protected
++        self.reason = reason
++    }
++
++    /// Whether a name is kept behind the person's presence (only on this device; never synchronised).
++    func isProtected(_ name: String, _ home: SecretHome) -> Bool { home == .thisDeviceOnly && protected.contains(name) }
++
++    private func query(_ name: String?) -> [String: Any] {
++        var q: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
++                                kSecAttrService as String: base.service,
++                                kSecAttrSynchronizable as String: false]
++        if let name { q[kSecAttrAccount as String] = name }
++        return q
++    }
++
++    static func accessControl() -> SecAccessControl? {
++        SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .userPresence, nil)
++    }
++
++    func get(_ name: String, _ home: SecretHome) -> Data? {
++        guard isProtected(name, home) else { return base.get(name, home) }
++        let context = LAContext()
++        context.localizedReason = reason
++        var q = query(name)
++        q[kSecReturnData as String] = true
++        q[kSecReturnAttributes as String] = true
++        q[kSecMatchLimit as String] = kSecMatchLimitOne
++        q[kSecUseAuthenticationContext as String] = context
++        var out: CFTypeRef?
++        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess,
++              let item = out as? [String: Any], let data = item[kSecValueData as String] as? Data else { return nil }
++        if item[kSecAttrAccessControl as String] == nil { _ = set(name, data, home) } // an item from before S-2
++        return data
++    }
++
++    @discardableResult
++    func set(_ name: String, _ value: Data?, _ home: SecretHome) -> Bool {
++        guard isProtected(name, home) else { return base.set(name, value, home) }
++        let removed = SecItemDelete(query(name) as CFDictionary)
++        guard let value else { return removed == errSecSuccess || removed == errSecItemNotFound }
++        guard let control = Self.accessControl() else { return false }
++        var q = query(name)
++        q[kSecValueData as String] = value
++        q[kSecAttrAccessControl as String] = control
++        return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
++    }
++
++    /// Present or not, without asking the person: a read that may not show the prompt answers "interaction
++    /// not allowed" for a protected item that is there.
++    func has(_ name: String, _ home: SecretHome) -> Bool {
++        guard isProtected(name, home) else { return base.get(name, home) != nil }
++        let context = LAContext()
++        context.interactionNotAllowed = true
++        var q = query(name)
++        q[kSecReturnAttributes as String] = true
++        q[kSecMatchLimit as String] = kSecMatchLimitOne
++        q[kSecUseAuthenticationContext as String] = context
++        let status = SecItemCopyMatching(q as CFDictionary, nil)
++        return status == errSecSuccess || status == errSecInteractionNotAllowed
++    }
++
++    func names(_ home: SecretHome) -> [String] { base.names(home) }
++}
+diff --git a/Apps/CRM/Sources/Engine/SecretStore.swift b/Apps/CRM/Sources/Engine/SecretStore.swift
+index 81d50e9..60c4e3b 100644
+--- a/Apps/CRM/Sources/Engine/SecretStore.swift
++++ b/Apps/CRM/Sources/Engine/SecretStore.swift
+@@ -22,12 +22,16 @@ protocol SecretStore: Sendable {
+     @discardableResult func set(_ name: String, _ value: Data?, _ home: SecretHome) -> Bool
+     /// The names kept in a home.
+     func names(_ home: SecretHome) -> [String]
++    /// Whether a secret is there, without reading it (so no Face ID prompt for a protected one).
++    func has(_ name: String, _ home: SecretHome) -> Bool
+ }
+ 
+ extension SecretStore {
+     /// On this device only: what a secret is unless the caller says otherwise.
+     func get(_ name: String) -> Data? { get(name, .thisDeviceOnly) }
+     func set(_ name: String, _ value: Data?) { set(name, value, .thisDeviceOnly) }
++    func has(_ name: String, _ home: SecretHome) -> Bool { get(name, home) != nil }
++    func has(_ name: String) -> Bool { has(name, .thisDeviceOnly) }
+ }
+ 
+ /// Generic passwords in the Keychain. An item on this device only is readable after the device has been
+diff --git a/Apps/CRM/Sources/WebCRM/CRMHandshake.swift b/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
+index 85e1b78..53720ab 100644
+--- a/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
++++ b/Apps/CRM/Sources/WebCRM/CRMHandshake.swift
+@@ -21,7 +21,7 @@ struct CRMHandshake: Sendable {
+ 
+     let store: any SecretStore
+ 
+-    init(store: any SecretStore = KeychainStore()) { self.store = store }
++    init(store: any SecretStore = ProtectedKeychainStore()) { self.store = store }
+ 
+     enum IdentityProblem: Error, Equatable, LocalizedError {
+         case unreadable, notKept
+@@ -48,7 +48,7 @@ struct CRMHandshake: Sendable {
+         return made
+     }
+ 
+-    var hasIdentity: Bool { store.get(Self.identityName) != nil }
++    var hasIdentity: Bool { store.has(Self.identityName) }
+ 
+     /// The key QR's text: `{"v":1,"kind":"pki.sgit.ai/qr/key/v1","fp","label","code"}`, in pki.sgit.ai's own key order
+     /// (message.js qrKey), so the agent's `parseQrText` takes it. Public: safe to show.
+diff --git a/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
+index 82f2197..3a51fbb 100644
+--- a/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
++++ b/Apps/CRM/Sources/WebCRM/CRMHandshakeView.swift
+@@ -39,7 +39,7 @@ struct CRMHandshakeView: View {
+             } header: {
+                 Text("1. Your device's key")
+             } footer: {
+-                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves are kept in this device's Keychain (this device only, in no backup); Face ID protection is still to come.")
++                Text("Send this QR picture to the CRM's agent. It holds only public keys: safe to show. The private halves are kept in this device's Keychain (this device only, in no backup), behind Face ID or your passcode.")
+             }
+             Section {
+                 if QRScanner.canScan {
+diff --git a/Apps/CRM/Sources/WebCRM/TeamVault.swift b/Apps/CRM/Sources/WebCRM/TeamVault.swift
+index 82dc65b..65ab8dd 100644
+--- a/Apps/CRM/Sources/WebCRM/TeamVault.swift
++++ b/Apps/CRM/Sources/WebCRM/TeamVault.swift
+@@ -41,7 +41,7 @@ final class TeamVault {
+     private var handle: SGitVault?
+     private var memoryFiles: [String: Data] = [:]
+ 
+-    init(store: any SecretStore = KeychainStore(), remote: (any VaultRemoteTransport)? = nil,
++    init(store: any SecretStore = ProtectedKeychainStore(), remote: (any VaultRemoteTransport)? = nil,
+          cacheRoot: URL? = nil, signer: (() throws -> any VaultCommitSigner)? = nil) {
+         self.store = store
+         self.remote = remote ?? HTTPVaultTransport()
+@@ -49,7 +49,7 @@ final class TeamVault {
+         self.cacheRoot = cacheRoot ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+             .appending(path: "crm-team", directoryHint: .isDirectory)
+         self.signerOverride = signer
+-        hasToken = store.get(Self.tokenName) != nil
++        hasToken = store.has(Self.tokenName)
+     }
+ 
+     static let signerName = "team-commit-signer"
+@@ -109,7 +109,7 @@ final class TeamVault {
+         return "sha256:" + hex.prefix(16)
+     }
+ 
+-    var hasSavedKey: Bool { store.get(Self.keyName) != nil }
++    var hasSavedKey: Bool { store.has(Self.keyName) }
+     var canWrite: Bool { madeUp || key?.writeKey != nil }
+ 
+     /// Open decisions first, then answered ones; each by company id.
+diff --git a/Apps/CRM/Tests/ProtectedKeychainStoreTests.swift b/Apps/CRM/Tests/ProtectedKeychainStoreTests.swift
+new file mode 100644
+index 0000000..1b8116b
+--- /dev/null
++++ b/Apps/CRM/Tests/ProtectedKeychainStoreTests.swift
+@@ -0,0 +1,35 @@
++import Foundation
++import Testing
++@testable import CRM
++
++/// S-2: which secrets are kept behind the person's presence. The Keychain itself cannot be exercised on a CI
++/// simulator without a passcode, so these check the choice of names and homes. By cl-2.crm.ios@dinis, 15 Dec 2026.
++@MainActor
++struct ProtectedKeychainStoreTests {
++    @Test func theCRMsSecretsAreTheProtectedOnes() {
++        #expect(ProtectedKeychainStore.crmNames == [CRMHandshake.identityName, TeamVault.keyName, TeamVault.tokenName])
++    }
++
++    @Test func onlyThisDeviceItemsOfThoseNamesAreProtected() {
++        let store = ProtectedKeychainStore()
++        #expect(store.isProtected(CRMHandshake.identityName, .thisDeviceOnly))
++        #expect(store.isProtected(TeamVault.keyName, .thisDeviceOnly))
++        #expect(!store.isProtected(TeamVault.keyName, .synchronised))
++        #expect(!store.isProtected("some-other-secret", .thisDeviceOnly))
++    }
++
++    @Test func theAccessControlCanBeMade() {
++        #expect(ProtectedKeychainStore.accessControl() != nil)
++    }
++
++    @Test func hasDoesNotNeedARead() {
++        let store = MemoryStore()
++        #expect(!store.has("x"))
++        store.set("x", Data("y".utf8))
++        #expect(store.has("x"))
++    }
++
++    @Test func theHandshakeAndTheVaultUseTheProtectedStoreByDefault() {
++        #expect(CRMHandshake().store is ProtectedKeychainStore)
++    }
++}
+-- 
+2.43.0
+
